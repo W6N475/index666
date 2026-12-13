@@ -1,0 +1,3742 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // 在畫面繪製前套用深淺色偏好，避免閃爍：已儲存的選擇優先，否則跟隨系統。
+      try {
+        var savedTheme = localStorage.getItem("econ-theme");
+        var preferDark = savedTheme ? savedTheme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = preferDark ? "dark" : "light";
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
+    <link rel="icon" href="data:," />
+    <title>期末經濟學練習網站</title>
+    <style>
+      /* ===== 設計系統：靛紫→粉紫漸層、玻璃感卡片、深淺雙模式 ===== */
+      :root {
+        color-scheme: light;
+        --bg: #efeaff;
+        --surface: #ffffff;
+        --text: #2a1454;
+        --dim: #6f6395;
+        --border: #ddd2f7;
+        --accent: #7c3aed;
+        --accent-2: #d946ef;
+        --bg-1: #f4efff;
+        --bg-2: #ffeef7;
+        --glow-1: rgba(196, 181, 253, 0.55);
+        --glow-2: rgba(249, 168, 212, 0.38);
+        --card-bg: rgba(255, 255, 255, 0.85);
+        --card-border: rgba(124, 58, 237, 0.14);
+        --card-shadow: 0 12px 32px rgba(109, 40, 217, 0.10), 0 2px 6px rgba(109, 40, 217, 0.05);
+        --card-shadow-hover: 0 20px 44px rgba(109, 40, 217, 0.18), 0 4px 10px rgba(109, 40, 217, 0.08);
+        --sticky-bg: rgba(243, 238, 255, 0.85);
+        --track: rgba(124, 58, 237, 0.14);
+        --chip-bg: rgba(124, 58, 237, 0.10);
+        --chip-text: #5b21b6;
+        --tile-bg: rgba(124, 58, 237, 0.06);
+        --opt-bg: rgba(255, 255, 255, 0.9);
+        --opt-hover-bg: rgba(237, 233, 254, 0.9);
+        --ok-bg: #f0fdf4;
+        --ok-border: #22c55e;
+        --ok-text: #14532d;
+        --bad-bg: #fef2f2;
+        --bad-border: #ef4444;
+        --bad-text: #7f1d1d;
+        --hint-bg: #fffbeb;
+        --hint-border: rgba(245, 158, 11, 0.45);
+        --hint-text: #78350f;
+        --expl-bg: rgba(124, 58, 237, 0.06);
+        --font-sans: "PingFang TC", "PingFang SC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #120e22;
+        --surface: #1e1938;
+        --text: #f1ecfd;
+        --dim: #aca1cf;
+        --border: #3a3160;
+        --accent: #a78bfa;
+        --accent-2: #e879f9;
+        --bg-1: #1a1332;
+        --bg-2: #0e0a1e;
+        --glow-1: rgba(124, 58, 237, 0.30);
+        --glow-2: rgba(217, 70, 239, 0.16);
+        --card-bg: rgba(40, 32, 72, 0.68);
+        --card-border: rgba(167, 139, 250, 0.24);
+        --card-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.25);
+        --card-shadow-hover: 0 20px 44px rgba(0, 0, 0, 0.5), 0 4px 10px rgba(0, 0, 0, 0.3);
+        --sticky-bg: rgba(18, 14, 34, 0.85);
+        --track: rgba(167, 139, 250, 0.20);
+        --chip-bg: rgba(167, 139, 250, 0.18);
+        --chip-text: #ddd0ff;
+        --tile-bg: rgba(167, 139, 250, 0.10);
+        --opt-bg: rgba(52, 42, 92, 0.55);
+        --opt-hover-bg: rgba(76, 60, 130, 0.6);
+        --ok-bg: rgba(34, 197, 94, 0.16);
+        --ok-border: #4ade80;
+        --ok-text: #bbf7d0;
+        --bad-bg: rgba(239, 68, 68, 0.16);
+        --bad-border: #f87171;
+        --bad-text: #fecaca;
+        --hint-bg: rgba(245, 158, 11, 0.14);
+        --hint-border: rgba(245, 158, 11, 0.5);
+        --hint-text: #fde68a;
+        --expl-bg: rgba(124, 58, 237, 0.06);
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background:
+          radial-gradient(640px 420px at 12% -6%, var(--glow-1), transparent 62%),
+          radial-gradient(720px 520px at 92% -2%, var(--glow-2), transparent 62%),
+          linear-gradient(165deg, var(--bg-1) 0%, var(--bg-2) 100%);
+        background-attachment: fixed;
+        font-family: var(--font-sans);
+        color: var(--text);
+        min-height: 100vh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        transition: background-color 0.3s ease, color 0.3s ease;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      button { font-family: inherit; cursor: pointer; color: inherit; }
+      button:disabled { cursor: default; }
+      :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+      /* ===== 通用元件 ===== */
+      .glass {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        box-shadow: var(--card-shadow);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+      .chip { background: var(--chip-bg); color: var(--chip-text); }
+      .tile { background: var(--tile-bg); }
+      .grad-text {
+        background: linear-gradient(92deg, var(--accent) 10%, var(--accent-2) 90%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .grad-bg { background: linear-gradient(120deg, #7c3aed 0%, #a855f7 55%, #d946ef 100%); }
+      .kbd {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-width: 1.55rem; padding: 0.1rem 0.38rem; border-radius: 0.45rem;
+        border: 1px solid var(--border); border-bottom-width: 2px;
+        background: var(--card-bg); font-size: 0.72rem; font-weight: 800; line-height: 1.2; color: var(--dim);
+      }
+      .icon { display: inline-flex; shrink: 0; }
+      .icon svg { display: block; }
+
+      /* ===== 版面 ===== */
+      .wrap-home { max-width: 56rem; margin: 0 auto; padding: 0 1rem 3rem; width: 100%; }
+      .wrap-quiz { max-width: 48rem; margin: 0 auto; padding: 0 1rem 2.5rem; width: 100%; }
+      .top-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-top: 1.25rem; }
+      .pill { display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 999px; padding: 0.375rem 0.875rem; font-size: 0.75rem; font-weight: 800; }
+      .theme-btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 0.625rem; transition: transform 0.2s; flex-shrink: 0; }
+      .theme-btn:hover { transform: translateY(-2px); }
+
+      /* Hero */
+      .hero { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; padding: 1.25rem 0 2rem; text-align: center; }
+      .hero h1 { font-size: 2.25rem; font-weight: 900; line-height: 1.25; margin: 0; }
+      .hero p.lead { margin: 0.75rem auto 0; max-width: 36rem; font-size: 0.875rem; line-height: 1.7; color: var(--dim); }
+      .hero-chips { margin-top: 1rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+      .mochi-col { display: flex; flex-direction: column; align-items: center; gap: 0.375rem; flex-shrink: 0; }
+
+      /* 紀錄卡 */
+      .card { border-radius: 1.75rem; padding: 1.25rem; }
+      .card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+      .card-head h2 { display: flex; align-items: center; gap: 0.625rem; font-size: 1.125rem; font-weight: 800; margin: 0; }
+      .head-ico { display: inline-flex; border-radius: 0.75rem; padding: 0.5rem; }
+      .clear-btn { display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 999px; border: 1px solid var(--border); background: transparent; padding: 0 0.875rem; font-size: 0.875rem; font-weight: 500; color: var(--dim); transition: color 0.2s; }
+      .clear-btn:hover { color: var(--text); }
+      .clear-btn:disabled { opacity: 0.4; }
+      .confirm-bar { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; border-radius: 1rem; padding: 0.75rem 1rem; font-size: 0.875rem; background: var(--bad-bg); color: var(--bad-text); }
+      .btn-danger { border: none; border-radius: 999px; padding: 0 1rem; font-weight: 700; background: #dc2626; color: #fff; }
+      .btn-danger:hover { background: #b91c1c; }
+      .btn-ghost { border-radius: 999px; padding: 0 1rem; font-weight: 700; }
+      .records-flex { margin-top: 1.25rem; display: flex; flex-direction: column; align-items: center; gap: 1.25rem; }
+      .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; width: 100%; flex: 1; text-align: center; }
+      .stat { border-radius: 1rem; padding: 0.875rem 0.5rem; }
+      .stat dt { display: flex; align-items: center; justify-content: center; gap: 0.25rem; font-size: 0.75rem; color: var(--dim); margin: 0; }
+      .stat dd { margin: 0.25rem 0 0; font-size: 1.5rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+      .last-line { margin-top: 1rem; font-size: 0.875rem; color: var(--dim); }
+      .ring-wrap { position: relative; flex-shrink: 0; animation: ring-grow 0.5s ease; }
+      .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .ring-num { font-size: 1.5rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+      .ring-cap { margin-top: 0.125rem; font-size: 11px; font-weight: 700; color: var(--dim); }
+
+      /* 章節卡 */
+      .chapters { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 2rem; }
+      .chapter-card { border-radius: 1.75rem; padding: 1.25rem; transition: transform 0.3s, box-shadow 0.3s; }
+      .chapter-card:hover { transform: translateY(-4px); box-shadow: var(--card-shadow-hover); }
+      .accent-bar { height: 0.375rem; border-radius: 999px; margin-bottom: 1rem; }
+      .ch-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+      .ch-title { display: flex; align-items: center; gap: 0.75rem; }
+      .ch-ico { display: inline-flex; border-radius: 1rem; padding: 0.625rem; flex-shrink: 0; }
+      .ch-title h3 { font-size: 1.25rem; font-weight: 800; line-height: 1.4; margin: 0; }
+      .ch-title h3 span { display: block; margin-top: 0.125rem; font-size: 1rem; font-weight: 700; }
+      .count-badge { flex-shrink: 0; border-radius: 999px; padding: 0.25rem 0.75rem; font-size: 0.75rem; font-weight: 900; }
+      .ch-desc { margin-top: 0.75rem; font-size: 0.875rem; color: var(--dim); }
+      .mode-list { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+      .mode-btn { display: flex; width: 100%; align-items: center; gap: 0.625rem; border: none; border-radius: 1rem; padding: 0.75rem 1rem; text-align: left; font-weight: 700; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.15); transition: transform 0.2s; font-size: 1rem; }
+      .mode-btn:hover { transform: translateY(-2px); }
+      .mode-btn:active { transform: translateY(0); }
+      .mode-btn .m-ico { display: inline-flex; border-radius: 999px; background: rgba(255,255,255,0.25); padding: 0.375rem; flex-shrink: 0; }
+      .mode-btn .m-desc { margin-left: auto; font-size: 0.875rem; font-weight: 500; opacity: 0.9; }
+      .mode-easy { background: linear-gradient(90deg, #10b981, #22c55e); box-shadow: 0 6px 16px rgba(16,185,129,0.3); }
+      .mode-medium { background: linear-gradient(90deg, #f59e0b, #f97316); box-shadow: 0 6px 16px rgba(245,158,11,0.3); }
+      .mode-hard { background: linear-gradient(90deg, #f43f5e, #ef4444); box-shadow: 0 6px 16px rgba(244,63,94,0.3); }
+
+      /* 大雜燴 */
+      .mixed { position: relative; overflow: hidden; border-radius: 1.75rem; padding: 1.25rem; color: #fff; box-shadow: 0 20px 40px rgba(124,58,237,0.25); }
+      .mixed .blob { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.10); pointer-events: none; }
+      .mixed-inner { position: relative; }
+      .mixed-modes { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+      .mixed p { color: #ede9fe; }
+
+      /* 下載列 */
+      .download-row { margin-top: 2rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; }
+      .download-btn { display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 999px; padding: 0.625rem 1.25rem; font-weight: 700; font-size: 0.875rem; }
+      .download-row p { margin: 0; font-size: 0.75rem; color: var(--dim); line-height: 1.6; }
+
+      /* ===== 作答頁 ===== */
+      .sticky-top { position: sticky; top: 0; z-index: 30; margin: 0 -1rem; padding: 0.75rem 1rem; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); background: var(--sticky-bg); }
+      .quiz-bar { display: flex; align-items: center; gap: 0.5rem; }
+      .menu-btn { display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 999px; padding: 0.375rem 0.875rem; font-size: 0.875rem; font-weight: 700; flex-shrink: 0; transition: transform 0.2s; }
+      .menu-btn:hover { transform: translateY(-2px); }
+      .quiz-title { flex: 1; min-width: 0; text-align: center; font-size: 0.875rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .score-badge { display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 999px; padding: 0.375rem 0.875rem; font-size: 0.875rem; font-weight: 900; color: #fff; box-shadow: 0 4px 12px rgba(124,58,237,0.3); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+      .progress-meta { margin-top: 0.75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.75rem; font-size: 0.875rem; }
+      .progress-track { margin-top: 0.5rem; height: 0.75rem; overflow: hidden; border-radius: 999px; background: var(--track); }
+      .progress-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+      .q-card { margin-top: 1rem; border-radius: 1.75rem; padding: 1.25rem; }
+      .q-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.75rem; font-weight: 800; }
+      .q-tags .pill { padding: 0.25rem 0.75rem; }
+      .q-stem { margin-top: 1rem; font-size: 1.125rem; font-weight: 800; line-height: 1.8; }
+      .hint-box { margin-top: 1rem; }
+      .hint-panel { display: flex; gap: 0.5rem; border-radius: 1rem; padding: 0.75rem 1rem; font-size: 0.875rem; line-height: 1.7; background: var(--hint-bg); border: 1px solid var(--hint-border); color: var(--hint-text); animation: rise-in 0.25s ease; }
+      .hint-btn { display: inline-flex; align-items: center; gap: 0.375rem; border: none; border-radius: 999px; padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 700; color: #fff; background: linear-gradient(90deg, #fbbf24, #f59e0b); box-shadow: 0 4px 12px rgba(245,158,11,0.3); transition: transform 0.2s; }
+      .hint-btn:hover { transform: translateY(-2px); }
+      .options { margin-top: 1.25rem; display: flex; flex-direction: column; gap: 0.625rem; }
+      .opt { display: flex; width: 100%; align-items: center; gap: 0.75rem; border-radius: 1rem; padding: 0.875rem 1rem; text-align: left; font-size: 1rem; font-weight: 600; min-height: 3.5rem; border: 2px solid var(--border); background: var(--opt-bg); color: var(--text); transition: border-color 0.18s, background-color 0.18s, transform 0.18s, opacity 0.18s; }
+      .opt:not(:disabled):hover { border-color: var(--accent); background: var(--opt-hover-bg); transform: translateY(-1px); }
+      .opt-badge { display: inline-flex; width: 2.25rem; height: 2.25rem; align-items: center; justify-content: center; border-radius: 999px; font-size: 0.875rem; font-weight: 900; flex-shrink: 0; }
+      .opt-label { flex: 1; min-width: 0; line-height: 1.6; }
+      .opt-correct { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-text); animation: opt-pop 0.35s ease; }
+      .opt-wrong { border-color: var(--bad-border); background: var(--bad-bg); color: var(--bad-text); animation: opt-shake 0.4s ease; }
+      .opt-answer { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-text); }
+      .opt-dim { opacity: 0.55; }
+      .badge-ok { background: #22c55e; color: #fff; }
+      .badge-bad { background: #ef4444; color: #fff; }
+      .answer-tag { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 900; color: var(--ok-text); flex-shrink: 0; }
+      .feedback { margin-top: 1.25rem; display: flex; gap: 0.75rem; border-radius: 1rem; padding: 0.875rem 1rem; line-height: 1.7; animation: rise-in 0.3s ease; }
+      .panel-ok { background: var(--ok-bg); color: var(--ok-text); }
+      .panel-bad { background: var(--bad-bg); color: var(--bad-text); }
+      .panel-expl { background: var(--expl-bg); border-radius: 1rem; padding: 0.875rem 1rem; line-height: 1.7; margin-top: 1.25rem; animation: rise-in 0.3s ease; }
+      .fb-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; font-weight: 800; margin: 0; }
+      .fb-mochi { flex-shrink: 0; }
+      .expl-line { margin-top: 0.375rem; display: flex; gap: 0.375rem; font-size: 15px; }
+      .keys-hint { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.5rem; font-size: 0.75rem; color: var(--dim); }
+      .sticky-bottom { position: sticky; bottom: 0.75rem; z-index: 30; margin-top: 1.25rem; padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+      .nav-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; border-radius: 1.4rem; padding: 0.5rem; }
+      .nav-btn { display: inline-flex; align-items: center; gap: 0.25rem; border-radius: 0.75rem; padding: 0.625rem 0.75rem; font-weight: 700; border: none; flex-shrink: 0; transition: transform 0.2s, opacity 0.2s; }
+      .nav-btn:hover { transform: translateY(-2px); }
+      .nav-btn:disabled { opacity: 0.4; transform: none; }
+      .nav-primary { color: #fff; box-shadow: 0 4px 12px rgba(124,58,237,0.3); }
+      .jump-label { display: flex; align-items: center; gap: 0.375rem; font-size: 0.875rem; font-weight: 500; min-width: 0; }
+      .jump-select { width: 100%; min-width: 0; max-width: 10rem; border-radius: 0.75rem; border: 1px solid var(--border); background: var(--card-bg); color: var(--text); padding: 0.5rem; font-weight: 700; font-family: inherit; }
+      .nav-note { margin-top: 0.5rem; text-align: center; font-size: 0.75rem; color: var(--dim); }
+
+      /* ===== 結算頁 ===== */
+      .result-hero { position: relative; overflow: hidden; border-radius: 2rem; padding: 1.5rem; text-align: center; margin-top: 1rem; }
+      .result-hero .glow { position: absolute; border-radius: 50%; pointer-events: none; }
+      .result-inner { position: relative; display: flex; flex-direction: column; align-items: center; }
+      .grade-badge { position: absolute; right: -0.75rem; bottom: 1rem; transform: rotate(-6deg); border-radius: 1rem; padding: 0.375rem 0.875rem; font-size: 1.25rem; font-weight: 900; color: #fff; box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+      .result-score { margin-top: 1rem; font-size: 1.5rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+      .comment-row { margin-top: 1.5rem; display: flex; align-items: center; justify-content: center; gap: 0.75rem; }
+      .comment-bubble { max-width: 24rem; border-radius: 1rem; border-bottom-left-radius: 0.25rem; padding: 0.75rem 1rem; text-align: left; font-size: 15px; font-weight: 500; line-height: 1.7; }
+      .weak-head { display: flex; align-items: center; gap: 0.5rem; font-size: 1.25rem; font-weight: 800; margin: 0; }
+      .weak-card { border-radius: 1.5rem; overflow: hidden; }
+      .weak-toggle { display: flex; width: 100%; align-items: flex-start; gap: 0.75rem; padding: 1rem; text-align: left; background: transparent; border: none; }
+      .weak-body { border-top: 1px solid var(--border); padding: 0.875rem 1rem 1.25rem; }
+      .weak-opts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; font-size: 15px; }
+      .weak-opts li { display: flex; align-items: center; gap: 0.5rem; border-radius: 0.75rem; padding: 0.375rem 0.625rem; }
+      .mini-badge { display: inline-flex; width: 1.5rem; height: 1.5rem; align-items: center; justify-content: center; border-radius: 999px; font-size: 0.75rem; font-weight: 900; flex-shrink: 0; }
+      .action-list { margin-top: 1.75rem; display: flex; flex-direction: column; gap: 0.625rem; padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+      .action-btn { display: flex; width: 100%; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 1rem; padding: 0.875rem 1rem; font-weight: 700; font-size: 1rem; transition: transform 0.2s; }
+      .action-btn:hover { transform: translateY(-2px); }
+      .confetti-wrap { position: fixed; inset: 0; z-index: 50; overflow: hidden; pointer-events: none; }
+      .confetti-piece { position: absolute; top: -24px; animation-name: confetti-fall; animation-timing-function: cubic-bezier(0.25, 0.6, 0.45, 1); animation-fill-mode: both; will-change: transform, opacity; }
+
+      /* ===== 動畫 ===== */
+      @keyframes opt-pop { 0% { transform: scale(1); } 40% { transform: scale(1.025); } 100% { transform: scale(1); } }
+      @keyframes opt-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+      @keyframes rise-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes mochi-bob { 0%, 100% { transform: translateY(0) rotate(-1.2deg); } 50% { transform: translateY(-7px) rotate(1.2deg); } }
+      @keyframes confetti-fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(106vh) rotate(680deg); opacity: 0.4; } }
+      @keyframes ring-grow { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+      .mochi-float { animation: mochi-bob 3.2s ease-in-out infinite; filter: drop-shadow(0 10px 16px rgba(109, 40, 217, 0.22)); }
+      .spin { transition: transform 0.3s; }
+      .spin.open { transform: rotate(180deg); }
+
+      @media (min-width: 640px) {
+        .hero { flex-direction: row; text-align: left; gap: 1.75rem; }
+        .hero h1 { font-size: 3rem; }
+        .hero p.lead { margin-left: 0; font-size: 1rem; }
+        .hero-chips { justify-content: flex-start; }
+        .records-flex { flex-direction: row; }
+        .chapters { grid-template-columns: 1fr 1fr; }
+        .mixed { grid-column: span 2; padding: 1.5rem; }
+        .mixed-modes { flex-direction: row; }
+        .mixed-modes .mode-btn { flex: 1; justify-content: center; text-align: center; }
+        .mixed-modes .m-desc { display: none; }
+        .card { padding: 1.5rem; }
+        .q-card { padding: 1.75rem; }
+        .q-stem { font-size: 1.25rem; }
+        .quiz-title { font-size: 1rem; }
+        .result-hero { padding: 2rem; }
+      }
+      @media (max-width: 419px) {
+        .fb-mochi { display: none; }
+        .stat dt .long { display: none; }
+      }
+      @media (min-width: 420px) {
+        .stat dt .short { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="application/json" id="bank-data">[
+ {
+  "chapter": 8,
+  "title": "效用與需求",
+  "questions": [
+   {
+    "id": "ch8-tf1",
+    "chapter": 8,
+    "type": "tf",
+    "num": 1,
+    "stem": "預算線表示消費者在既定所得與商品價格下，所能購買的兩種商品之各種組合。",
+    "answer": "O",
+    "explanation": "預算線正是所得與價格限制下，消費者所能購買的兩種商品組合所形成的邊界。",
+    "hint": "想想預算線的定義：它由所得與兩種商品的價格共同決定。"
+   },
+   {
+    "id": "ch8-tf2",
+    "chapter": 8,
+    "type": "tf",
+    "num": 2,
+    "stem": "當某一商品的相對價格改變時，預算線會平行移動，而斜率保持不變。",
+    "answer": "X",
+    "explanation": "相對價格改變會改變預算線的斜率，預算線將發生旋轉，而不是平行移動。",
+    "hint": "相對價格改變時，先想預算線的斜率代表什麼。"
+   },
+   {
+    "id": "ch8-tf3",
+    "chapter": 8,
+    "type": "tf",
+    "num": 3,
+    "stem": "當消費者的貨幣所得增加，且所有商品價格不變時，預算線會向外平行移動。",
+    "answer": "O",
+    "explanation": "所得增加且價格不變時，兩軸截距同比例變大，預算線向外平行移動。",
+    "hint": "所得改變、價格不變時，想想兩軸截距會怎麼一起變。"
+   },
+   {
+    "id": "ch8-tf4",
+    "chapter": 8,
+    "type": "tf",
+    "num": 4,
+    "stem": "消費者的實質所得只會受到貨幣所得影響，不會受到商品價格變動影響。",
+    "answer": "X",
+    "explanation": "實質所得也會受價格影響：價格上升時，同樣的貨幣所得能買到的商品變少，實質所得下降。",
+    "hint": "實質所得看的是購買力，不只是鈔票金額。"
+   },
+   {
+    "id": "ch8-tf5",
+    "chapter": 8,
+    "type": "tf",
+    "num": 5,
+    "stem": "效用是指消費者從商品或服務的消費中獲得的滿足程度。",
+    "answer": "O",
+    "explanation": "效用就是消費者從商品或服務的消費中所獲得的滿足程度。",
+    "hint": "回想「效用」這個名詞在經濟學中的定義。"
+   },
+   {
+    "id": "ch8-tf6",
+    "chapter": 8,
+    "type": "tf",
+    "num": 6,
+    "stem": "邊際效用是指消費者每增加消費一單位商品所增加的總效用。",
+    "answer": "O",
+    "explanation": "邊際效用是指每多消費一單位商品，所增加的總效用。",
+    "hint": "邊際效用看的是「多一單位」帶來的變化量。"
+   },
+   {
+    "id": "ch8-tf7",
+    "chapter": 8,
+    "type": "tf",
+    "num": 7,
+    "stem": "邊際效用遞減法則表示隨著商品消費量增加，總效用必然下降。",
+    "answer": "X",
+    "explanation": "邊際效用遞減只表示增加的幅度變小；只要邊際效用仍為正，總效用仍會增加，不必然下降。",
+    "hint": "區分「邊際效用遞減」和「總效用下降」是兩回事。"
+   },
+   {
+    "id": "ch8-tf8",
+    "chapter": 8,
+    "type": "tf",
+    "num": 8,
+    "stem": "當邊際效用為正且持續遞減時，總效用仍會增加，但增加的幅度逐漸縮小。",
+    "answer": "O",
+    "explanation": "邊際效用為正時總效用持續增加，只是因為遞減，增加的幅度逐漸縮小。",
+    "hint": "只要邊際效用還是正的，總效用會怎麼走？"
+   },
+   {
+    "id": "ch8-tf9",
+    "chapter": 8,
+    "type": "tf",
+    "num": 9,
+    "stem": "經濟學假設消費者的主要目標是追求總效用最大化，而非邊際效用最大化。",
+    "answer": "O",
+    "explanation": "經濟學假設消費者追求的是總效用最大化，而非邊際效用最大化。",
+    "hint": "消費者追求最大化的是總量還是邊際量？"
+   },
+   {
+    "id": "ch8-tf10",
+    "chapter": 8,
+    "type": "tf",
+    "num": 10,
+    "stem": "當兩種商品的邊際效用相等時，消費者必然達到效用最大化。",
+    "answer": "X",
+    "explanation": "效用最大化要求各商品的每元邊際效用相等（MUx/Px＝MUy/Py），不是邊際效用本身相等。",
+    "hint": "效用最大化比較的是「每一元」花在不同商品上的效果。"
+   },
+   {
+    "id": "ch8-tf11",
+    "chapter": 8,
+    "type": "tf",
+    "num": 11,
+    "stem": "在兩種商品皆有正消費量的內部均衡下，每元邊際效用相等是效用最大化的必要條件。",
+    "answer": "O",
+    "explanation": "在內部均衡下，每一元支出花在各商品上得到的邊際效用必須相等，這是效用最大化的必要條件。",
+    "hint": "內部均衡的關鍵條件，和每元邊際效用有關。"
+   },
+   {
+    "id": "ch8-tf12",
+    "chapter": 8,
+    "type": "tf",
+    "num": 12,
+    "stem": "若消費者已將全部所得花完，就代表其消費組合必然達到效用最大化。",
+    "answer": "X",
+    "explanation": "花光所得只是條件之一；還必須每元邊際效用相等，否則調整組合仍可提高總效用。",
+    "hint": "花光所得只是預算用盡，還要檢查調整組合能不能更好。"
+   },
+   {
+    "id": "ch8-tf13",
+    "chapter": 8,
+    "type": "tf",
+    "num": 13,
+    "stem": "若披薩的每元邊際效用大於飲料的每元邊際效用，消費者可藉由增加披薩、減少飲料的消費來提高總效用。",
+    "answer": "O",
+    "explanation": "披薩的每元邊際效用較高時，把支出從飲料移向披薩，可以提高總效用。",
+    "hint": "把一元從每元效用低的商品移向高的商品，總效用會如何？"
+   },
+   {
+    "id": "ch8-tf14",
+    "chapter": 8,
+    "type": "tf",
+    "num": 14,
+    "stem": "當某商品價格下降，其他條件不變時，消費者會沿著該商品需求曲線增加購買量。",
+    "answer": "O",
+    "explanation": "某商品價格下降、其他條件不變時，消費者會沿著需求曲線增加購買量。",
+    "hint": "價格變動時，是沿著需求曲線移動，還是整條曲線移動？"
+   },
+   {
+    "id": "ch8-tf15",
+    "chapter": 8,
+    "type": "tf",
+    "num": 15,
+    "stem": "商品價格下降所引起的需求量增加，代表該商品的需求曲線向右移動。",
+    "answer": "X",
+    "explanation": "本身價格變動造成的是需求量的變動（沿需求曲線移動），不是需求曲線本身移動。",
+    "hint": "「需求量變動」與「需求變動」的差別在於成因是否為本身價格。"
+   },
+   {
+    "id": "ch8-tf16",
+    "chapter": 8,
+    "type": "tf",
+    "num": 16,
+    "stem": "當正常財的消費者所得增加時，該商品的需求曲線通常向右移動。",
+    "answer": "O",
+    "explanation": "所得增加使正常財的需求增加，整條需求曲線向右移動。",
+    "hint": "所得是造成需求曲線移動的因素之一，正常財尤其明顯。"
+   },
+   {
+    "id": "ch8-tf17",
+    "chapter": 8,
+    "type": "tf",
+    "num": 17,
+    "stem": "根據邊際效用理論，價格較高的商品，其總效用一定高於價格較低的商品。",
+    "answer": "X",
+    "explanation": "價格高低與總效用沒有必然關係；價格主要反映邊際效用與商品的稀少程度。",
+    "hint": "價格反映的是邊際價值，不一定和總效用成正比。"
+   },
+   {
+    "id": "ch8-tf18",
+    "chapter": 8,
+    "type": "tf",
+    "num": 18,
+    "stem": "當消費者達到效用最大化時，表示其已有效率地運用有限的所得。",
+    "answer": "O",
+    "explanation": "達到效用最大化，表示有限的所得已被作最有效的運用。",
+    "hint": "效用最大化代表有限所得已無法再透過調整組合變得更好。"
+   },
+   {
+    "id": "ch8-tf19",
+    "chapter": 8,
+    "type": "tf",
+    "num": 19,
+    "stem": "水的總效用可能很高，但由於一般情況下水的供給較充足、消費量較大，其邊際效用可能較低。",
+    "answer": "O",
+    "explanation": "水的消費量大，依邊際效用遞減法則，其邊際效用可能較低，但總效用仍可能很高。",
+    "hint": "想想水喝得很多時，最後一杯水的邊際效用大概多高。"
+   },
+   {
+    "id": "ch8-tf20",
+    "chapter": 8,
+    "type": "tf",
+    "num": 20,
+    "stem": "消費者剩餘是指消費者願意支付的最高金額與實際支付金額之間的差額。",
+    "answer": "O",
+    "explanation": "消費者剩餘＝願意支付的最高金額－實際支付金額。",
+    "hint": "消費者剩餘是「願付」與「實付」之間的差距。"
+   },
+   {
+    "id": "ch8-mc1",
+    "chapter": 8,
+    "type": "mc",
+    "num": 1,
+    "stem": "消費者的消費選擇主要受到哪些因素影響？",
+    "answer": "A",
+    "explanation": "消費選擇同時受到商品價格、所得與個人偏好三個因素影響。",
+    "hint": "消費選擇同時牽涉口袋裡的錢、市場價格和個人喜好。",
+    "options": [
+     "商品價格、所得與個人偏好",
+     "只有商品價格",
+     "只有所得",
+     "只有偏好"
+    ]
+   },
+   {
+    "id": "ch8-mc2",
+    "chapter": 8,
+    "type": "mc",
+    "num": 2,
+    "stem": "下列何者最能說明預算線的意義？",
+    "answer": "B",
+    "explanation": "預算線是消費者在所得與價格限制下，可負擔的商品組合邊界。",
+    "hint": "預算線描述的是「買得起」的範圍邊界。",
+    "options": [
+     "消費者最喜歡的商品組合",
+     "消費者在所得與價格限制下可負擔的商品組合邊界",
+     "商品的市場供給量",
+     "消費者的總效用"
+    ]
+   },
+   {
+    "id": "ch8-mc3",
+    "chapter": 8,
+    "type": "mc",
+    "num": 3,
+    "stem": "假設消費者每月所得為 1,200 元，商品 X 價格為 100 元，商品 Y 價格為 200 元。若全部所得用於購買 X，最多可購買幾單位？",
+    "answer": "C",
+    "explanation": "全部所得購買 X：1,200 ÷ 100 ＝ 12 單位。",
+    "hint": "把全部所得除以 X 的價格，就是最多能買的 X 數量。",
+    "options": [
+     "6",
+     "10",
+     "12",
+     "24"
+    ]
+   },
+   {
+    "id": "ch8-mc4",
+    "chapter": 8,
+    "type": "mc",
+    "num": 4,
+    "stem": "若消費者所得增加，而兩種商品價格均不變，預算線會如何變動？",
+    "answer": "B",
+    "explanation": "所得增加而價格不變時，預算線向外平行移動。",
+    "hint": "所得變、價格不變，兩軸截距會同方向同比例改變。",
+    "options": [
+     "向內平行移動",
+     "向外平行移動",
+     "斜率變大但截距不變",
+     "完全不變"
+    ]
+   },
+   {
+    "id": "ch8-mc5",
+    "chapter": 8,
+    "type": "mc",
+    "num": 5,
+    "stem": "當商品 X 的價格下降，而商品 Y 價格及所得不變時，預算線將如何變動？",
+    "answer": "C",
+    "explanation": "X 價格下降使 X 軸截距變大、Y 軸截距不變，預算線以 Y 軸截距為支點向外旋轉。",
+    "hint": "只有 X 變便宜時，Y 軸截距不動，改變的是 X 軸截距。",
+    "options": [
+     "向內平行移動",
+     "向外平行移動",
+     "以 Y 軸截距為支點向外旋轉",
+     "以 X 軸截距為支點向內旋轉"
+    ]
+   },
+   {
+    "id": "ch8-mc6",
+    "chapter": 8,
+    "type": "mc",
+    "num": 6,
+    "stem": "下列何者屬於效用的正確定義？",
+    "answer": "C",
+    "explanation": "效用是消費商品所得到的滿足程度，與價格、成本、所得都不同。",
+    "hint": "效用是主觀的滿足程度，不是價格或成本。",
+    "options": [
+     "商品的市場價格",
+     "商品的生產成本",
+     "消費商品所得到的滿足程度",
+     "消費者的貨幣所得"
+    ]
+   },
+   {
+    "id": "ch8-mc7",
+    "chapter": 8,
+    "type": "mc",
+    "num": 7,
+    "stem": "邊際效用是指下列何者？",
+    "answer": "B",
+    "explanation": "邊際效用是增加一單位消費所增加的總效用。",
+    "hint": "「邊際」指的是增加一單位所帶來的增量。",
+    "options": [
+     "全部商品的效用總和",
+     "增加一單位消費所增加的總效用",
+     "商品價格除以所得",
+     "每單位商品的平均成本"
+    ]
+   },
+   {
+    "id": "ch8-mc8",
+    "chapter": 8,
+    "type": "mc",
+    "num": 8,
+    "stem": "下列何者最能描述邊際效用遞減法則？",
+    "answer": "C",
+    "explanation": "邊際效用遞減法則：消費量增加時，新增單位帶來的效用逐漸減少。",
+    "hint": "觀察連續消費時，每多一單位帶來的滿足感如何變化。",
+    "options": [
+     "消費量愈多，邊際效用愈高",
+     "消費量愈多，商品價格必然提高",
+     "消費量增加時，新增單位商品帶來的效用逐漸減少",
+     "總效用必然為負"
+    ]
+   },
+   {
+    "id": "ch8-mc9",
+    "chapter": 8,
+    "type": "mc",
+    "num": 9,
+    "stem": "某人吃第一片披薩得到 20 單位效用，第二片得到 15 單位，第三片得到 10 單位。吃完三片的總效用為何？",
+    "answer": "C",
+    "explanation": "總效用＝20＋15＋10＝45 單位。",
+    "hint": "總效用就是把每一單位的邊際效用加總起來。",
+    "options": [
+     "20",
+     "35",
+     "45",
+     "60"
+    ]
+   },
+   {
+    "id": "ch8-mc10",
+    "chapter": 8,
+    "type": "mc",
+    "num": 10,
+    "stem": "若某商品的總效用達到最大值，則該點的邊際效用通常為何？",
+    "answer": "B",
+    "explanation": "總效用達到最大值時，再多消費一單位的邊際效用為零。",
+    "hint": "總效用不再增加的那一點，新增一單位的邊際效用是多少？",
+    "options": [
+     "最大",
+     "零",
+     "必然為正",
+     "等於商品價格"
+    ]
+   },
+   {
+    "id": "ch8-mc11",
+    "chapter": 8,
+    "type": "mc",
+    "num": 11,
+    "stem": "下列何者不是邊際效用理論的基本假設？",
+    "answer": "D",
+    "explanation": "效用只需能比較滿足程度的大小順序，不需要客觀且精確的單位衡量。",
+    "hint": "經濟學只要求效用能排出先後順序（序數概念）。",
+    "options": [
+     "消費者可從消費獲得滿足",
+     "消費者追求總效用最大化",
+     "邊際效用通常隨消費量增加而遞減",
+     "效用必須能以客觀且精確的單位衡量"
+    ]
+   },
+   {
+    "id": "ch8-mc12",
+    "chapter": 8,
+    "type": "mc",
+    "num": 12,
+    "stem": "消費者在既定預算下追求效用最大化，其主要目標為何？",
+    "answer": "A",
+    "explanation": "在既定預算下，消費者的目標是讓總效用達到最大。",
+    "hint": "消費者想最大化的是整體滿足，而不是單一單位的滿足。",
+    "options": [
+     "最大化總效用",
+     "最大化所得",
+     "最大化邊際效用",
+     "購買價格最高的商品"
+    ]
+   },
+   {
+    "id": "ch8-mc13",
+    "chapter": 8,
+    "type": "mc",
+    "num": 13,
+    "stem": "假設消費者購買 X、Y 兩種商品，且均為正消費量。下列何者為內部效用最大化的必要條件？",
+    "answer": "C",
+    "explanation": "內部效用最大化的必要條件是 MUx/Px＝MUy/Py（每元邊際效用相等）。",
+    "hint": "把兩商品各自的邊際效用除以價格，再比較是否相等。",
+    "options": [
+     "MUx＝MUy",
+     "Px＝Py",
+     "MUx/Px＝MUy/Py",
+     "MUx×Px＝MUy×Py"
+    ]
+   },
+   {
+    "id": "ch8-mc14",
+    "chapter": 8,
+    "type": "mc",
+    "num": 14,
+    "stem": "某商品價格為 20 元，邊際效用為 100，則其每元邊際效用為多少？",
+    "answer": "B",
+    "explanation": "每元邊際效用＝邊際效用 ÷ 價格＝100 ÷ 20＝5。",
+    "hint": "每元邊際效用＝邊際效用 ÷ 價格，直接代入數字。",
+    "options": [
+     "2",
+     "5",
+     "20",
+     "100"
+    ]
+   },
+   {
+    "id": "ch8-mc15",
+    "chapter": 8,
+    "type": "mc",
+    "num": 15,
+    "stem": "若商品 X 的每元邊際效用為 8，商品 Y 為 5，消費者應如何調整？",
+    "answer": "A",
+    "explanation": "X 的每元邊際效用（8）大於 Y（5），應增加 X、減少 Y，把支出移向每元效用較高者。",
+    "hint": "比較兩商品的每元邊際效用，往數值大的那邊調整。",
+    "options": [
+     "增加 X、減少 Y",
+     "增加 Y、減少 X",
+     "兩者都減少",
+     "維持原組合必然最佳"
+    ]
+   },
+   {
+    "id": "ch8-mc16",
+    "chapter": 8,
+    "type": "mc",
+    "num": 16,
+    "stem": "假設披薩價格為 100 元，飲料價格為 50 元。若披薩的邊際效用為 200，則內部均衡時飲料的邊際效用應為多少？",
+    "answer": "B",
+    "explanation": "均衡時 MU飲料/50＝MU披薩/100＝200/100＝2，所以飲料的邊際效用＝2×50＝100。",
+    "hint": "先用披薩算出共同的每元邊際效用，再乘上飲料的價格。",
+    "options": [
+     "50",
+     "100",
+     "200",
+     "400"
+    ]
+   },
+   {
+    "id": "ch8-mc17",
+    "chapter": 8,
+    "type": "mc",
+    "num": 17,
+    "stem": "某人購買兩種商品 A、B，價格分別為 40 元與 20 元，邊際效用分別為 120 與 100。為提高總效用，應如何調整？",
+    "answer": "B",
+    "explanation": "A 的每元邊際效用＝120÷40＝3，B 為 100÷20＝5；B 較高，應增加 B、減少 A。",
+    "hint": "分別算 A、B 的每元邊際效用（MU÷P），再決定增減方向。",
+    "options": [
+     "增加 A、減少 B",
+     "增加 B、減少 A",
+     "維持原組合",
+     "兩者消費量都歸零"
+    ]
+   },
+   {
+    "id": "ch8-mc18",
+    "chapter": 8,
+    "type": "mc",
+    "num": 18,
+    "stem": "若消費者所得為 600 元，商品 X 與 Y 價格分別為 60 元及 30 元，購買 5 單位 X 後，最多還能購買幾單位 Y？",
+    "answer": "B",
+    "explanation": "買 5 單位 X 花 5×60＝300 元，剩 600－300＝300 元，可買 Y：300÷30＝10 單位。",
+    "hint": "先扣掉買 X 的花費，剩下的所得再除以 Y 的價格。",
+    "options": [
+     "5",
+     "10",
+     "15",
+     "20"
+    ]
+   },
+   {
+    "id": "ch8-mc19",
+    "chapter": 8,
+    "type": "mc",
+    "num": 19,
+    "stem": "某人購買兩種商品，已花光所得，但每元邊際效用不相等，代表什麼？",
+    "answer": "C",
+    "explanation": "每元邊際效用不相等時，調整消費組合仍有機會提高總效用，尚未達到最大化。",
+    "hint": "想想看：把一元從每元效用低的商品移向高的，總效用會變嗎？現在的組合還有沒有改善空間？",
+    "options": [
+     "必然已達效用最大化",
+     "無法再提高效用",
+     "若可調整消費組合，仍可能提高總效用",
+     "兩種商品必然為互補品"
+    ]
+   },
+   {
+    "id": "ch8-mc20",
+    "chapter": 8,
+    "type": "mc",
+    "num": 20,
+    "stem": "在其他條件不變下，某正常財價格下降，會使該商品如何變動？",
+    "answer": "A",
+    "explanation": "正常財價格下降時，沿著需求曲線的需求量會增加。",
+    "hint": "先分清這是沿著需求曲線移動，還是整條曲線移動；再判斷數量往哪個方向變。",
+    "options": [
+     "需求量增加",
+     "需求量減少",
+     "需求曲線必然左移",
+     "需求量完全不變"
+    ]
+   },
+   {
+    "id": "ch8-mc21",
+    "chapter": 8,
+    "type": "mc",
+    "num": 21,
+    "stem": "商品本身價格下降所造成的購買量增加，屬於何種變化？",
+    "answer": "C",
+    "explanation": "商品本身價格變動引起的是需求量的變化（沿曲線移動），稱為需求量增加。",
+    "hint": "本身價格造成的變化，術語上稱為「量」的變動。",
+    "options": [
+     "需求增加",
+     "需求減少",
+     "需求量增加",
+     "供給增加"
+    ]
+   },
+   {
+    "id": "ch8-mc22",
+    "chapter": 8,
+    "type": "mc",
+    "num": 22,
+    "stem": "假設所得增加使正常財 X 的購買意願提高，其需求曲線會如何變動？",
+    "answer": "B",
+    "explanation": "所得增加使正常財的需求增加，需求曲線向右移動。",
+    "hint": "所得增加對正常財的需求曲線是整條移動，不是沿線移動。",
+    "options": [
+     "向左移動",
+     "向右移動",
+     "沿原需求曲線向上移動",
+     "保持不變"
+    ]
+   },
+   {
+    "id": "ch8-mc23",
+    "chapter": 8,
+    "type": "mc",
+    "num": 23,
+    "stem": "假設其他條件不變，某商品價格上升時，邊際效用理論通常預測消費者會如何調整？",
+    "answer": "B",
+    "explanation": "價格上升使該商品的每元邊際效用相對降低，消費者通常會減少其消費量。",
+    "hint": "價格上升會讓該商品的每元邊際效用相對變得不划算。",
+    "options": [
+     "增加該商品消費量",
+     "減少該商品消費量",
+     "所有商品消費量都增加",
+     "該商品需求曲線必然右移"
+    ]
+   },
+   {
+    "id": "ch8-mc24",
+    "chapter": 8,
+    "type": "mc",
+    "num": 24,
+    "stem": "若商品 X 與 Y 為替代品，當 X 的價格上升時，其他條件不變，Y 的需求通常如何變動？",
+    "answer": "B",
+    "explanation": "X 與 Y 為替代品，X 漲價時消費者轉向 Y，Y 的需求增加。",
+    "hint": "替代品的交叉效果：X 變貴時，消費者對 Y 的購買意願會變強還是變弱？",
+    "options": [
+     "減少",
+     "增加",
+     "完全不變",
+     "必然降至零"
+    ]
+   },
+   {
+    "id": "ch8-mc25",
+    "chapter": 8,
+    "type": "mc",
+    "num": 25,
+    "stem": "某消費者的所得增加，且其對正常財 X 的需求增加。這屬於何種變動？",
+    "answer": "C",
+    "explanation": "所得變動造成的是需求曲線移動；正常財所得增加，需求曲線向右移動。",
+    "hint": "所得改變造成的是整條需求曲線的移動。",
+    "options": [
+     "沿需求曲線向下移動",
+     "沿需求曲線向上移動",
+     "需求曲線向右移動",
+     "供給曲線向右移動"
+    ]
+   },
+   {
+    "id": "ch8-mc26",
+    "chapter": 8,
+    "type": "mc",
+    "num": 26,
+    "stem": "下列何者最能解釋水與鑽石的價值矛盾？",
+    "answer": "C",
+    "explanation": "水與鑽石的價值矛盾：價格與邊際效用及稀少性有關，水量多使邊際效用低，鑽石稀少使邊際效用高，而非取決於總效用。",
+    "hint": "鑽石貴、水便宜，關鍵在稀少程度與邊際效用。",
+    "options": [
+     "水的總效用一定比鑽石低",
+     "鑽石的總效用一定比水高",
+     "市場價格與邊際價值及稀少性有關，而非單純取決於總效用",
+     "所有商品價格皆由生產成本單獨決定"
+    ]
+   },
+   {
+    "id": "ch8-mc27",
+    "chapter": 8,
+    "type": "mc",
+    "num": 27,
+    "stem": "消費者願意為某商品支付 500 元，實際支付 350 元，則消費者剩餘為多少？",
+    "answer": "B",
+    "explanation": "消費者剩餘＝500－350＝150 元。",
+    "hint": "消費者剩餘＝願付最高金額－實際支付金額。",
+    "options": [
+     "100 元",
+     "150 元",
+     "350 元",
+     "500 元"
+    ]
+   },
+   {
+    "id": "ch8-mc28",
+    "chapter": 8,
+    "type": "mc",
+    "num": 28,
+    "stem": "在需求曲線圖中，消費者剩餘通常表示為哪一個區域？",
+    "answer": "B",
+    "explanation": "消費者剩餘是需求曲線以下、實際支付價格線以上所圍成的區域。",
+    "hint": "消費者剩餘是需求曲線與價格線圍成的區域，想想它位在價格線的上方還是下方。",
+    "options": [
+     "價格線以下、需求曲線以上",
+     "需求曲線以下、實際支付價格線以上",
+     "供給曲線以下全部面積",
+     "價格線以下全部面積"
+    ]
+   },
+   {
+    "id": "ch8-mc29",
+    "chapter": 8,
+    "type": "mc",
+    "num": 29,
+    "stem": "假設某商品的需求曲線為 P＝100－2Q，市場價格為 40 元，購買量為 30 單位，消費者剩餘為多少？",
+    "answer": "C",
+    "explanation": "購買量 Q＝(100－40)÷2＝30，消費者剩餘＝(100－40)×30÷2＝900 元。",
+    "hint": "消費者剩餘是三角形面積：底是購買量，高是最高願付價與市價之差。",
+    "options": [
+     "300 元",
+     "600 元",
+     "900 元",
+     "1,200 元"
+    ]
+   },
+   {
+    "id": "ch8-mc30",
+    "chapter": 8,
+    "type": "mc",
+    "num": 30,
+    "stem": "某人每週所得為 40 元，網球每小時 5 元、漫畫每本 2 元。最後一小時網球的 MU 為 15，最後一本漫畫的 MU 為 20。應如何調整才能提高總效用？",
+    "answer": "B",
+    "explanation": "網球每元邊際效用＝15÷5＝3，漫畫＝20÷2＝10；漫畫較高，應增加漫畫、減少網球。",
+    "hint": "分別算網球與漫畫的每元邊際效用，往大的那邊調整。",
+    "options": [
+     "增加網球、減少漫畫",
+     "增加漫畫、減少網球",
+     "維持原組合",
+     "停止所有消費"
+    ]
+   }
+  ]
+ },
+ {
+  "chapter": 9,
+  "title": "消費可能性、偏好與選擇",
+  "questions": [
+   {
+    "id": "ch9-tf1",
+    "chapter": 9,
+    "type": "tf",
+    "num": 1,
+    "stem": "預算線表示在既定所得與價格下，消費者可負擔的商品組合邊界。",
+    "answer": "O",
+    "explanation": "預算線表示在既定所得與價格下，消費者可負擔的商品組合邊界。",
+    "hint": "預算線由所得與價格決定，劃出買得起與買不起的分界。"
+   },
+   {
+    "id": "ch9-tf2",
+    "chapter": 9,
+    "type": "tf",
+    "num": 2,
+    "stem": "預算線通常向右上方傾斜。",
+    "answer": "X",
+    "explanation": "預算線通常向右下方傾斜（斜率為負），不是向右上方傾斜。",
+    "hint": "預算線斜率是負的，想想它往哪個方向傾斜。"
+   },
+   {
+    "id": "ch9-tf3",
+    "chapter": 9,
+    "type": "tf",
+    "num": 3,
+    "stem": "預算線斜率的絕對值等於橫軸商品相對於縱軸商品的價格之比。",
+    "answer": "O",
+    "explanation": "預算線斜率的絕對值等於橫軸商品價格與縱軸商品價格之比（Px/Py）。",
+    "hint": "由預算式 Px·X＋Py·Y＝M 出發，斜率的絕對值是用哪個價格除以哪個價格？"
+   },
+   {
+    "id": "ch9-tf4",
+    "chapter": 9,
+    "type": "tf",
+    "num": 4,
+    "stem": "所得增加且價格不變，預算線會向外平行移動。",
+    "answer": "O",
+    "explanation": "所得增加且價格不變時，預算線會向外平行移動。",
+    "hint": "所得增加、價格不變，兩軸截距會一起變大。"
+   },
+   {
+    "id": "ch9-tf5",
+    "chapter": 9,
+    "type": "tf",
+    "num": 5,
+    "stem": "只有橫軸商品價格下降時，預算線會向外平行移動。",
+    "answer": "X",
+    "explanation": "只有橫軸商品價格下降時，預算線是以縱軸截距為支點向外旋轉，不是平行移動。",
+    "hint": "只有一個價格改變時，另一個截距會不會跟著動？預算線是整條平移，還是繞著某個截距轉動？"
+   },
+   {
+    "id": "ch9-tf6",
+    "chapter": 9,
+    "type": "tf",
+    "num": 6,
+    "stem": "消費者偏好可用無異曲線表示。",
+    "answer": "O",
+    "explanation": "消費者的偏好可以用無異曲線來表示。",
+    "hint": "偏好在圖形分析中用哪一種曲線來呈現？"
+   },
+   {
+    "id": "ch9-tf7",
+    "chapter": 9,
+    "type": "tf",
+    "num": 7,
+    "stem": "同一條無異曲線上的所有消費組合帶來相同滿足程度。",
+    "answer": "O",
+    "explanation": "同一條無異曲線上的所有消費組合，帶來的滿足程度都相同。",
+    "hint": "「無異」的意思就是滿足程度沒有差別。"
+   },
+   {
+    "id": "ch9-tf8",
+    "chapter": 9,
+    "type": "tf",
+    "num": 8,
+    "stem": "在商品均為財貨時，較遠離原點的無異曲線通常代表較高效用。",
+    "answer": "O",
+    "explanation": "兩商品皆為財貨時，較遠離原點的無異曲線通常代表較高的效用。",
+    "hint": "財貨是愈多愈好的商品，離原點愈遠代表數量愈多。"
+   },
+   {
+    "id": "ch9-tf9",
+    "chapter": 9,
+    "type": "tf",
+    "num": 9,
+    "stem": "無異曲線的斜率絕對值稱為邊際替代率。",
+    "answer": "O",
+    "explanation": "無異曲線斜率的絕對值稱為邊際替代率（MRS）。",
+    "hint": "無異曲線斜率的絕對值，有一個專門的名稱。"
+   },
+   {
+    "id": "ch9-tf10",
+    "chapter": 9,
+    "type": "tf",
+    "num": 10,
+    "stem": "沿著典型凸向原點的無異曲線向右移動，邊際替代率通常遞增。",
+    "answer": "X",
+    "explanation": "沿著典型凸向原點的無異曲線向右移動，邊際替代率通常遞減，而非遞增。",
+    "hint": "凸向原點的曲線，愈往右斜率絕對值會愈大還是愈小？"
+   },
+   {
+    "id": "ch9-tf11",
+    "chapter": 9,
+    "type": "tf",
+    "num": 11,
+    "stem": "完全替代品的無異曲線通常是直線。",
+    "answer": "O",
+    "explanation": "完全替代品的邊際替代率固定，其無異曲線通常是直線。",
+    "hint": "替代率固定不變的曲線，形狀會長什麼樣子？"
+   },
+   {
+    "id": "ch9-tf12",
+    "chapter": 9,
+    "type": "tf",
+    "num": 12,
+    "stem": "完全互補品的無異曲線通常呈L形。",
+    "answer": "O",
+    "explanation": "完全互補品必須按固定比例搭配消費，其無異曲線通常呈 L 形。",
+    "hint": "互補品必須固定比例搭配，多給一種也沒用，轉折點在哪？"
+   },
+   {
+    "id": "ch9-tf13",
+    "chapter": 9,
+    "type": "tf",
+    "num": 13,
+    "stem": "商品價格變動會直接改變消費者的偏好與無異曲線。",
+    "answer": "X",
+    "explanation": "商品價格變動改變的是預算線，不會直接改變消費者的偏好與無異曲線。",
+    "hint": "價格改變的是預算限制；偏好是消費者自己的喜好排序。"
+   },
+   {
+    "id": "ch9-tf14",
+    "chapter": 9,
+    "type": "tf",
+    "num": 14,
+    "stem": "最適消費組合必定位於可負擔的最高無異曲線上。",
+    "answer": "O",
+    "explanation": "最適消費組合必定位於預算限制內可達到的最高無異曲線上。",
+    "hint": "最適點必須同時滿足兩個條件：買得起、而且是可達範圍內滿足程度最高——題目說法符合嗎？"
+   },
+   {
+    "id": "ch9-tf15",
+    "chapter": 9,
+    "type": "tf",
+    "num": 15,
+    "stem": "內部最適點通常滿足邊際替代率等於兩商品價格比。",
+    "answer": "O",
+    "explanation": "內部最適點通常滿足邊際替代率等於兩商品的價格比（MRS＝Px/Py）。",
+    "hint": "內部最適點上，無異曲線與預算線相切，斜率相等。"
+   },
+   {
+    "id": "ch9-tf16",
+    "chapter": 9,
+    "type": "tf",
+    "num": 16,
+    "stem": "某商品價格下降所造成的總消費量變化可分為替代效果與所得效果。",
+    "answer": "O",
+    "explanation": "某商品價格下降造成的總消費量變化，可分解為替代效果與所得效果。",
+    "hint": "價格效果在理論上可以拆成兩個方向可能不同的效果。"
+   },
+   {
+    "id": "ch9-tf17",
+    "chapter": 9,
+    "type": "tf",
+    "num": 17,
+    "stem": "某商品價格下降的替代效果通常使其消費量減少。",
+    "answer": "X",
+    "explanation": "價格下降的替代效果，是使變便宜的商品消費量增加，不是減少。",
+    "hint": "變便宜的商品，相對吸引力上升，替代效果的方向是？"
+   },
+   {
+    "id": "ch9-tf18",
+    "chapter": 9,
+    "type": "tf",
+    "num": 18,
+    "stem": "正常財的所得增加通常使其需求量增加。",
+    "answer": "O",
+    "explanation": "正常財的所得增加，通常會使其需求量增加。",
+    "hint": "先回想正常財的定義（和所得的關係），再對照題目的說法。"
+   },
+   {
+    "id": "ch9-tf19",
+    "chapter": 9,
+    "type": "tf",
+    "num": 19,
+    "stem": "劣等財的所得效果與正常財方向相同。",
+    "answer": "X",
+    "explanation": "劣等財的所得效果與正常財方向相反：所得增加時，劣等財的需求量反而減少。",
+    "hint": "先想：所得增加時，劣等財的需求量會增加還是減少？它的所得效果和正常財比起來方向如何？"
+   },
+   {
+    "id": "ch9-tf20",
+    "chapter": 9,
+    "type": "tf",
+    "num": 20,
+    "stem": "工資上升對勞動供給的總效果必然為正。",
+    "answer": "X",
+    "explanation": "工資上升同時產生替代效果與所得效果，方向相反，對勞動供給的總效果不必然為正。",
+    "hint": "工資上升有兩股力量拉扯勞動供給：替代效果與所得效果。"
+   },
+   {
+    "id": "ch9-mc1",
+    "chapter": 9,
+    "type": "mc",
+    "num": 1,
+    "stem": "預算線最適合用來表示什麼？",
+    "answer": "B",
+    "explanation": "預算線表示消費者可負擔的消費組合邊界，與偏好、供給、技術無關。",
+    "hint": "預算線管的是「買不買得起」，不是喜好或供給。",
+    "options": [
+     "消費者偏好",
+     "可負擔消費組合的邊界",
+     "市場供給",
+     "生產技術"
+    ]
+   },
+   {
+    "id": "ch9-mc2",
+    "chapter": 9,
+    "type": "mc",
+    "num": 2,
+    "stem": "預算線的斜率絕對值為何？",
+    "answer": "C",
+    "explanation": "預算線斜率的絕對值＝橫軸商品價格 ÷ 縱軸商品價格（Px/Py）。",
+    "hint": "預算線斜率和兩種商品的價格比有關，想想分子、分母各是哪一個價格。",
+    "options": [
+     "所得除以價格",
+     "邊際效用",
+     "橫軸商品價格除以縱軸商品價格",
+     "兩商品消費量之和"
+    ]
+   },
+   {
+    "id": "ch9-mc3",
+    "chapter": 9,
+    "type": "mc",
+    "num": 3,
+    "stem": "所得600元，X價格30元、Y價格60元，若只購買X，最多買幾單位？",
+    "answer": "C",
+    "explanation": "只購買 X：600 ÷ 30 ＝ 20 單位。",
+    "hint": "全部所得除以 X 的價格，就是只買 X 的最大數量。",
+    "options": [
+     "10",
+     "15",
+     "20",
+     "30"
+    ]
+   },
+   {
+    "id": "ch9-mc4",
+    "chapter": 9,
+    "type": "mc",
+    "num": 4,
+    "stem": "所得增加、兩商品價格不變，預算線如何變化？",
+    "answer": "A",
+    "explanation": "所得增加、兩商品價格不變，預算線向外平行移動。",
+    "hint": "所得變、價格不變，預算線平行移動。",
+    "options": [
+     "向外平行移動",
+     "向內平行移動",
+     "向內旋轉",
+     "不變"
+    ]
+   },
+   {
+    "id": "ch9-mc5",
+    "chapter": 9,
+    "type": "mc",
+    "num": 5,
+    "stem": "橫軸商品價格下降、其他條件不變，預算線如何變化？",
+    "answer": "B",
+    "explanation": "橫軸商品價格下降時，橫軸截距變大，預算線繞縱軸截距向外旋轉。",
+    "hint": "橫軸商品變便宜，動的是橫軸截距，縱軸截距不動。",
+    "options": [
+     "向內平行移動",
+     "繞縱軸截距向外旋轉",
+     "繞橫軸截距向內旋轉",
+     "完全不變"
+    ]
+   },
+   {
+    "id": "ch9-mc6",
+    "chapter": 9,
+    "type": "mc",
+    "num": 6,
+    "stem": "下列何者不會直接改變預算線？",
+    "answer": "D",
+    "explanation": "個人偏好改變影響的是無異曲線，不會直接改變由所得與價格決定的預算線。",
+    "hint": "預算線只由所得與價格決定，哪個選項不在其中？",
+    "options": [
+     "所得改變",
+     "X價格改變",
+     "Y價格改變",
+     "個人偏好改變"
+    ]
+   },
+   {
+    "id": "ch9-mc7",
+    "chapter": 9,
+    "type": "mc",
+    "num": 7,
+    "stem": "無異曲線上的任兩點表示什麼？",
+    "answer": "B",
+    "explanation": "無異曲線上的任兩點，代表相同的滿足程度。",
+    "hint": "「無異」二字是關鍵：同一條曲線上的各點，什麼保持不變？",
+    "options": [
+     "相同支出",
+     "相同滿足程度",
+     "相同商品數量",
+     "相同價格"
+    ]
+   },
+   {
+    "id": "ch9-mc8",
+    "chapter": 9,
+    "type": "mc",
+    "num": 8,
+    "stem": "對兩種皆為財貨的商品，較高無異曲線通常代表？",
+    "answer": "C",
+    "explanation": "對兩種皆為財貨的商品，較高的無異曲線通常代表較高的效用。",
+    "hint": "財貨愈多效用愈高，位置愈高的曲線代表愈多數量組合。",
+    "options": [
+     "較低效用",
+     "相同效用",
+     "較高效用",
+     "較低所得"
+    ]
+   },
+   {
+    "id": "ch9-mc9",
+    "chapter": 9,
+    "type": "mc",
+    "num": 9,
+    "stem": "無異曲線的斜率絕對值稱為？",
+    "answer": "C",
+    "explanation": "無異曲線斜率的絕對值稱為邊際替代率（MRS）。",
+    "hint": "無異曲線斜率絕對值的名稱，和「替代」有關。",
+    "options": [
+     "所得彈性",
+     "價格彈性",
+     "邊際替代率",
+     "邊際成本"
+    ]
+   },
+   {
+    "id": "ch9-mc10",
+    "chapter": 9,
+    "type": "mc",
+    "num": 10,
+    "stem": "邊際替代率遞減意味著什麼？",
+    "answer": "A",
+    "explanation": "邊際替代率遞減，意味著無異曲線愈往右通常愈平坦（凸向原點）。",
+    "hint": "MRS 是無異曲線斜率的絕對值；它遞減時，曲線愈往右會愈陡還是愈平？",
+    "options": [
+     "無異曲線愈往右通常愈平坦",
+     "無異曲線必為直線",
+     "預算線斜率改變",
+     "偏好不存在"
+    ]
+   },
+   {
+    "id": "ch9-mc11",
+    "chapter": 9,
+    "type": "mc",
+    "num": 11,
+    "stem": "完全替代品的無異曲線通常為？",
+    "answer": "B",
+    "explanation": "完全替代品的邊際替代率固定，無異曲線通常為直線。",
+    "hint": "完全替代品的 MRS 固定不變，斜率固定的曲線會是什麼形狀？",
+    "options": [
+     "圓形",
+     "直線",
+     "L形",
+     "垂直線"
+    ]
+   },
+   {
+    "id": "ch9-mc12",
+    "chapter": 9,
+    "type": "mc",
+    "num": 12,
+    "stem": "完全互補品的無異曲線通常為？",
+    "answer": "C",
+    "explanation": "完全互補品按固定比例消費，無異曲線通常呈 L 形。",
+    "hint": "固定比例搭配的互補品，曲線在最適比例處轉折。",
+    "options": [
+     "直線",
+     "向上傾斜",
+     "L形",
+     "水平線"
+    ]
+   },
+   {
+    "id": "ch9-mc13",
+    "chapter": 9,
+    "type": "mc",
+    "num": 13,
+    "stem": "消費者的最適可負擔點位於？",
+    "answer": "B",
+    "explanation": "消費者的最適可負擔點，位於可達到的最高無異曲線上。",
+    "hint": "最適點要在預算線可達的範圍內，落在滿足程度最高的那條曲線上——是哪一條？",
+    "options": [
+     "最低無異曲線",
+     "最高可達無異曲線",
+     "預算線外",
+     "任一無異曲線"
+    ]
+   },
+   {
+    "id": "ch9-mc14",
+    "chapter": 9,
+    "type": "mc",
+    "num": 14,
+    "stem": "一般內部最適點的條件為？",
+    "answer": "A",
+    "explanation": "一般內部最適點的條件為 MRS＝Px/Py。",
+    "hint": "最適點是無異曲線與預算線相切的點，兩條線在該點的斜率相等——MRS 因此等於什麼？",
+    "options": [
+     "MRS=Px/Py",
+     "MRS=所得",
+     "Px=Py必然成立",
+     "兩商品數量相等"
+    ]
+   },
+   {
+    "id": "ch9-mc15",
+    "chapter": 9,
+    "type": "mc",
+    "num": 15,
+    "stem": "若X為橫軸商品，Px=20、Py=40，內部最適點MRS應為？",
+    "answer": "B",
+    "explanation": "MRS＝Px/Py＝20÷40＝0.5。",
+    "hint": "直接把 Px、Py 代入 MRS＝Px/Py 計算。",
+    "options": [
+     "2",
+     "0.5",
+     "20",
+     "40"
+    ]
+   },
+   {
+    "id": "ch9-mc16",
+    "chapter": 9,
+    "type": "mc",
+    "num": 16,
+    "stem": "若某組合位於預算線外，代表？",
+    "answer": "C",
+    "explanation": "位於預算線外的組合超出所得能力，代表目前無法負擔。",
+    "hint": "預算線外的點，總支出超過所得。",
+    "options": [
+     "一定最適",
+     "偏好最高且可買",
+     "目前無法負擔",
+     "總效用為零"
+    ]
+   },
+   {
+    "id": "ch9-mc17",
+    "chapter": 9,
+    "type": "mc",
+    "num": 17,
+    "stem": "價格效果可分解為哪兩部分？",
+    "answer": "B",
+    "explanation": "價格效果可分解為替代效果與所得效果兩部分。",
+    "hint": "價格效果的兩個組成部分，一個跟相對價格有關，一個跟購買力有關。",
+    "options": [
+     "供給與需求效果",
+     "替代與所得效果",
+     "利潤與成本效果",
+     "固定與變動效果"
+    ]
+   },
+   {
+    "id": "ch9-mc18",
+    "chapter": 9,
+    "type": "mc",
+    "num": 18,
+    "stem": "替代效果是指？",
+    "answer": "A",
+    "explanation": "替代效果是指價格變動後，在效用維持不變的補償條件下所產生的消費調整。",
+    "hint": "替代效果是在維持原效用水準下，只看相對價格改變的調整。",
+    "options": [
+     "價格變動後，在效用保持不變的補償條件下所產生的消費調整",
+     "所得增加的全部效果",
+     "偏好改變",
+     "市場供給增加"
+    ]
+   },
+   {
+    "id": "ch9-mc19",
+    "chapter": 9,
+    "type": "mc",
+    "num": 19,
+    "stem": "正常財價格下降的所得效果通常會？",
+    "answer": "B",
+    "explanation": "正常財價格下降使實質所得提高，所得效果通常會增加該財的消費。",
+    "hint": "價格下降會讓實質所得提高；再回想正常財在所得提高時，需求量會怎麼變。",
+    "options": [
+     "減少該財消費",
+     "增加該財消費",
+     "完全不變",
+     "使預算線向內移"
+    ]
+   },
+   {
+    "id": "ch9-mc20",
+    "chapter": 9,
+    "type": "mc",
+    "num": 20,
+    "stem": "某商品價格下降的替代效果通常會？",
+    "answer": "A",
+    "explanation": "商品價格下降的替代效果，通常會增加該商品的消費量。",
+    "hint": "替代效果只看相對價格：商品變便宜、相對變划算時，消費者會多買還是少買它？",
+    "options": [
+     "增加該商品消費",
+     "減少該商品消費",
+     "使所得減少",
+     "使偏好消失"
+    ]
+   },
+   {
+    "id": "ch9-mc21",
+    "chapter": 9,
+    "type": "mc",
+    "num": 21,
+    "stem": "劣等財的所得增加通常造成？",
+    "answer": "C",
+    "explanation": "劣等財的所得增加，通常造成其需求減少。",
+    "hint": "劣等財與正常財的差別，就在所得增加時的購買方向——先回想這個定義。",
+    "options": [
+     "需求增加",
+     "需求不變",
+     "需求減少",
+     "價格必漲"
+    ]
+   },
+   {
+    "id": "ch9-mc22",
+    "chapter": 9,
+    "type": "mc",
+    "num": 22,
+    "stem": "對正常財而言，價格下降的替代效果與所得效果通常？",
+    "answer": "B",
+    "explanation": "對正常財而言，價格下降的替代效果與所得效果方向相同，都使消費量增加。",
+    "hint": "分別判斷：替代效果讓消費量增還是減？正常財的所得效果又指向哪個方向？再比較兩者。",
+    "options": [
+     "方向相反",
+     "方向相同",
+     "都為零",
+     "不可區分"
+    ]
+   },
+   {
+    "id": "ch9-mc23",
+    "chapter": 9,
+    "type": "mc",
+    "num": 23,
+    "stem": "對劣等財而言，價格下降時的替代效果與所得效果通常？",
+    "answer": "B",
+    "explanation": "對劣等財而言，價格下降時替代效果與所得效果方向相反。",
+    "hint": "先判斷替代效果的方向，再想劣等財的所得效果會加強它還是抵消它。",
+    "options": [
+     "方向相同",
+     "方向相反",
+     "均使需求減少",
+     "均為零"
+    ]
+   },
+   {
+    "id": "ch9-mc24",
+    "chapter": 9,
+    "type": "mc",
+    "num": 24,
+    "stem": "價格下降後，若所得效果強到使需求量反而下降，該商品可能是？",
+    "answer": "B",
+    "explanation": "價格下降後，若所得效果強到使需求量反而下降，該商品可能是吉芬財。",
+    "hint": "所得效果反向且強到讓總需求量下降，是哪一種特殊商品？",
+    "options": [
+     "正常財",
+     "吉芬財",
+     "完全替代品",
+     "奢侈品"
+    ]
+   },
+   {
+    "id": "ch9-mc25",
+    "chapter": 9,
+    "type": "mc",
+    "num": 25,
+    "stem": "工資上升的替代效果通常促使個人？",
+    "answer": "C",
+    "explanation": "工資上升使休閒的機會成本提高，替代效果通常促使個人減少休閒、增加工作。",
+    "hint": "工資上升讓休閒變貴（機會成本提高），先看替代效果。",
+    "options": [
+     "增加休閒",
+     "減少工作",
+     "減少休閒、增加工作",
+     "停止工作"
+    ]
+   },
+   {
+    "id": "ch9-mc26",
+    "chapter": 9,
+    "type": "mc",
+    "num": 26,
+    "stem": "工資上升的所得效果（休閒為正常財）通常促使個人？",
+    "answer": "A",
+    "explanation": "休閒為正常財時，工資上升的所得效果通常促使個人增加休閒。",
+    "hint": "休閒是正常財時，變有錢的所得效果會讓人想多休息。",
+    "options": [
+     "增加休閒",
+     "減少休閒",
+     "提高商品價格",
+     "減少所得"
+    ]
+   },
+   {
+    "id": "ch9-mc27",
+    "chapter": 9,
+    "type": "mc",
+    "num": 27,
+    "stem": "工資上升對勞動供給的最終影響？",
+    "answer": "D",
+    "explanation": "工資上升對勞動供給的最終影響，取決於替代效果與所得效果何者較強。",
+    "hint": "替代效果與所得效果方向相反時，能不能直接斷定勞動供給會增加或減少？",
+    "options": [
+     "一定增加",
+     "一定減少",
+     "一定不變",
+     "取決於替代與所得效果強弱"
+    ]
+   },
+   {
+    "id": "ch9-mc28",
+    "chapter": 9,
+    "type": "mc",
+    "num": 28,
+    "stem": "每週可支配168小時，若休閒為60小時，勞動時間為？",
+    "answer": "C",
+    "explanation": "勞動時間＝168－60＝108 小時。",
+    "hint": "一週總時間扣掉休閒，剩下的就是勞動時間。",
+    "options": [
+     "60",
+     "100",
+     "108",
+     "168"
+    ]
+   },
+   {
+    "id": "ch9-mc29",
+    "chapter": 9,
+    "type": "mc",
+    "num": 29,
+    "stem": "所得120元，X價格20元、Y價格30元。若買3單位X，最多可買幾單位Y？",
+    "answer": "B",
+    "explanation": "買 3 單位 X 花 3×20＝60 元，剩 120－60＝60 元，可買 Y：60÷30＝2 單位。",
+    "hint": "先算買 X 花掉多少，剩下的所得再除以 Y 的價格。",
+    "options": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   {
+    "id": "ch9-mc30",
+    "chapter": 9,
+    "type": "mc",
+    "num": 30,
+    "stem": "某人偏好不變、商品X價格下降，欲推導X需求曲線應觀察？",
+    "answer": "A",
+    "explanation": "推導 X 的需求曲線，應觀察不同價格下 X 的最適消費量如何改變。",
+    "hint": "需求曲線就是把不同價格下的最適數量連起來。",
+    "options": [
+     "不同價格下的最適X消費量",
+     "不同生產成本",
+     "企業供給量",
+     "市場利率"
+    ]
+   }
+  ]
+ },
+ {
+  "chapter": 11,
+  "title": "產量與成本",
+  "questions": [
+   {
+    "id": "ch11-tf1",
+    "chapter": 11,
+    "type": "tf",
+    "num": 1,
+    "stem": "短期是指至少有一項生產要素投入量固定不變的期間。",
+    "answer": "O",
+    "explanation": "短期至少有一種固定要素。",
+    "hint": "短期的定義看的是要素能不能調整，而不是時間長短。"
+   },
+   {
+    "id": "ch11-tf2",
+    "chapter": 11,
+    "type": "tf",
+    "num": 2,
+    "stem": "長期中，廠商可以調整所有生產要素的投入量。",
+    "answer": "O",
+    "explanation": "長期所有要素均可變動。",
+    "hint": "長期給廠商足夠時間調整所有投入，包括廠房規模。"
+   },
+   {
+    "id": "ch11-tf3",
+    "chapter": 11,
+    "type": "tf",
+    "num": 3,
+    "stem": "已支付且無法回收的沉沒成本應影響廠商目前的最適生產決策。",
+    "answer": "X",
+    "explanation": "沉沒成本不應影響當前邊際決策。",
+    "hint": "已經花掉、拿不回來的錢，決策時該不該再考慮？"
+   },
+   {
+    "id": "ch11-tf4",
+    "chapter": 11,
+    "type": "tf",
+    "num": 4,
+    "stem": "總產量是指在既定生產要素投入下可生產的產品總數量。",
+    "answer": "O",
+    "explanation": "總產量反映整體產出。",
+    "hint": "回想總產量的定義：它計算的是全部產出，還是平均每單位的產出？"
+   },
+   {
+    "id": "ch11-tf5",
+    "chapter": 11,
+    "type": "tf",
+    "num": 5,
+    "stem": "勞動邊際產量等於總產量除以勞動投入量。",
+    "answer": "X",
+    "explanation": "總產量除以勞動量是平均產量。",
+    "hint": "注意區分「平均」與「邊際」：一個是除以總量，一個是看增量。"
+   },
+   {
+    "id": "ch11-tf6",
+    "chapter": 11,
+    "type": "tf",
+    "num": 6,
+    "stem": "勞動平均產量等於總產量除以勞動投入量。",
+    "answer": "O",
+    "explanation": "AP＝TP／L。",
+    "hint": "先把平均產量的公式寫出來：總產量要除以什麼？再對照題目。"
+   },
+   {
+    "id": "ch11-tf7",
+    "chapter": 11,
+    "type": "tf",
+    "num": 7,
+    "stem": "當邊際產量大於平均產量時，平均產量會上升。",
+    "answer": "O",
+    "explanation": "MP高於AP會拉高AP。",
+    "hint": "邊際值大於平均值時，會把平均值往上拉。"
+   },
+   {
+    "id": "ch11-tf8",
+    "chapter": 11,
+    "type": "tf",
+    "num": 8,
+    "stem": "當邊際產量等於平均產量時，平均產量處於極大值（典型曲線下）。",
+    "answer": "O",
+    "explanation": "MP與AP交於AP最大點。",
+    "hint": "MP 與 AP 相交的那一點，AP 正處於什麼位置？"
+   },
+   {
+    "id": "ch11-tf9",
+    "chapter": 11,
+    "type": "tf",
+    "num": 9,
+    "stem": "邊際報酬遞減表示增加可變要素投入時，其邊際產量最終會下降。",
+    "answer": "O",
+    "explanation": "在其他要素固定下，MP終將遞減。",
+    "hint": "其他要素固定時，不斷增加同一種要素，增量最終會如何？"
+   },
+   {
+    "id": "ch11-tf10",
+    "chapter": 11,
+    "type": "tf",
+    "num": 10,
+    "stem": "邊際報酬遞減表示總產量一開始就必然下降。",
+    "answer": "X",
+    "explanation": "MP仍為正時，TP仍上升。",
+    "hint": "邊際產量遞減是變小還是變負？只要它還是正的，總產量會上升還是下降？"
+   },
+   {
+    "id": "ch11-tf11",
+    "chapter": 11,
+    "type": "tf",
+    "num": 11,
+    "stem": "總成本等於總固定成本加上總變動成本。",
+    "answer": "O",
+    "explanation": "TC＝TFC＋TVC。",
+    "hint": "總成本的組成：不隨產量變的，加上隨產量變的。"
+   },
+   {
+    "id": "ch11-tf12",
+    "chapter": 11,
+    "type": "tf",
+    "num": 12,
+    "stem": "即使短期產量為零，廠商仍可能需要支付固定成本。",
+    "answer": "O",
+    "explanation": "例如租金等固定支出。",
+    "hint": "固定成本在產量為零時是否就消失了？想想租金。"
+   },
+   {
+    "id": "ch11-tf13",
+    "chapter": 11,
+    "type": "tf",
+    "num": 13,
+    "stem": "平均固定成本會隨產量增加而持續下降。",
+    "answer": "O",
+    "explanation": "AFC＝TFC／Q。",
+    "hint": "AFC＝TFC÷Q，分母變大時平均值會如何？"
+   },
+   {
+    "id": "ch11-tf14",
+    "chapter": 11,
+    "type": "tf",
+    "num": 14,
+    "stem": "邊際成本是總成本除以總產量。",
+    "answer": "X",
+    "explanation": "TC／Q是ATC；MC是增加一單位產出的成本增量。",
+    "hint": "注意區分「平均成本」與「邊際成本」的算法。"
+   },
+   {
+    "id": "ch11-tf15",
+    "chapter": 11,
+    "type": "tf",
+    "num": 15,
+    "stem": "平均總成本等於平均固定成本加上平均變動成本。",
+    "answer": "O",
+    "explanation": "ATC＝AFC＋AVC。",
+    "hint": "ATC 可以拆成固定與變動兩部分的平均。"
+   },
+   {
+    "id": "ch11-tf16",
+    "chapter": 11,
+    "type": "tf",
+    "num": 16,
+    "stem": "當邊際成本低於平均總成本時，平均總成本會下降。",
+    "answer": "O",
+    "explanation": "MC低於ATC會拉低ATC。",
+    "hint": "邊際值低於平均值時，會把平均值往下拉。"
+   },
+   {
+    "id": "ch11-tf17",
+    "chapter": 11,
+    "type": "tf",
+    "num": 17,
+    "stem": "邊際成本曲線在典型U形成本模型中穿過平均變動成本與平均總成本的最低點。",
+    "answer": "O",
+    "explanation": "MC與AVC、ATC交於各自最低點。",
+    "hint": "想想 MC 與平均成本曲線的交點位置：MC 會在 AVC、ATC 的哪個點與它們相交？"
+   },
+   {
+    "id": "ch11-tf18",
+    "chapter": 11,
+    "type": "tf",
+    "num": 18,
+    "stem": "工資上升通常會使短期平均變動成本曲線上移。",
+    "answer": "O",
+    "explanation": "勞動成本提高造成變動成本上升。",
+    "hint": "工資是變動成本的一部分，上升時 AVC 會往哪移？"
+   },
+   {
+    "id": "ch11-tf19",
+    "chapter": 11,
+    "type": "tf",
+    "num": 19,
+    "stem": "長期所有成本皆可變動，因此沒有固定成本。",
+    "answer": "O",
+    "explanation": "長期可調整所有投入與廠房規模。",
+    "hint": "長期沒有固定要素，所以成本的性質和短期不同。"
+   },
+   {
+    "id": "ch11-tf20",
+    "chapter": 11,
+    "type": "tf",
+    "num": 20,
+    "stem": "長期平均成本隨產量增加而上升，代表規模經濟。",
+    "answer": "X",
+    "explanation": "LRAC上升代表規模不經濟。",
+    "hint": "LRAC 上升代表單位成本變高，這是哪一種規模現象？"
+   },
+   {
+    "id": "ch11-mc1",
+    "chapter": 11,
+    "type": "mc",
+    "num": 1,
+    "stem": "下列何者最符合「短期」的定義？",
+    "answer": "B",
+    "explanation": "短期依要素可調整性定義。",
+    "hint": "短期的定義與時間長短無關，關鍵在於有沒有要素來不及調整——是全部固定，還是至少一種？",
+    "options": [
+     "所有要素都固定",
+     "至少一種要素固定",
+     "所有要素都可變",
+     "短期必須少於一年"
+    ]
+   },
+   {
+    "id": "ch11-mc2",
+    "chapter": 11,
+    "type": "mc",
+    "num": 2,
+    "stem": "下列何者為長期生產決策的特徵？",
+    "answer": "C",
+    "explanation": "長期所有要素可調整。",
+    "hint": "長期與短期的差別，就在要素調整的時間夠不夠——長期時還有哪種要素被固定住嗎？",
+    "options": [
+     "只能調整勞動",
+     "資本一定固定",
+     "所有投入要素均可調整",
+     "固定成本一定大於變動成本"
+    ]
+   },
+   {
+    "id": "ch11-mc3",
+    "chapter": 11,
+    "type": "mc",
+    "num": 3,
+    "stem": "已無法回收的設備研發支出，屬於何種成本？",
+    "answer": "B",
+    "explanation": "已付且不可回收屬沉沒成本。",
+    "hint": "花掉且收不回來的支出，屬於哪一種成本概念？",
+    "options": [
+     "邊際成本",
+     "沉沒成本",
+     "平均變動成本",
+     "機會收益"
+    ]
+   },
+   {
+    "id": "ch11-mc4",
+    "chapter": 11,
+    "type": "mc",
+    "num": 4,
+    "stem": "若總產量為600單位，使用5位工人，勞動平均產量為多少？",
+    "answer": "C",
+    "explanation": "AP＝600／5＝120。",
+    "hint": "平均產量＝總產量 ÷ 工人數，直接代入。",
+    "options": [
+     "60",
+     "100",
+     "120",
+     "300"
+    ]
+   },
+   {
+    "id": "ch11-mc5",
+    "chapter": 11,
+    "type": "mc",
+    "num": 5,
+    "stem": "勞動邊際產量的定義為何？",
+    "answer": "B",
+    "explanation": "MP＝ΔTP／ΔL。",
+    "hint": "邊際產量看的是增加一單位投入帶來的產量增量。",
+    "options": [
+     "TP／L",
+     "ΔTP／ΔL",
+     "TC／Q",
+     "ΔTC／ΔQ"
+    ]
+   },
+   {
+    "id": "ch11-mc6",
+    "chapter": 11,
+    "type": "mc",
+    "num": 6,
+    "stem": "某廠商雇用2人時總產量300，3人時450，第三位工人的邊際產量為何？",
+    "answer": "B",
+    "explanation": "450－300＝150。",
+    "hint": "第三位工人的邊際產量＝總產量增加的數量。",
+    "options": [
+     "100",
+     "150",
+     "300",
+     "450"
+    ]
+   },
+   {
+    "id": "ch11-mc7",
+    "chapter": 11,
+    "type": "mc",
+    "num": 7,
+    "stem": "當MP大於AP時，增加勞動投入會使AP如何變化？",
+    "answer": "A",
+    "explanation": "MP高於AP時AP上升。",
+    "hint": "邊際值大於平均值時，平均值會被往上拉。",
+    "options": [
+     "上升",
+     "下降",
+     "不變",
+     "必為零"
+    ]
+   },
+   {
+    "id": "ch11-mc8",
+    "chapter": 11,
+    "type": "mc",
+    "num": 8,
+    "stem": "典型生產曲線中，MP曲線與AP曲線交會於何處？",
+    "answer": "C",
+    "explanation": "MP＝AP時AP達極大值。",
+    "hint": "MP 與 AP 相交於 AP 的極值點。",
+    "options": [
+     "TP最大點",
+     "AP最低點",
+     "AP最高點",
+     "MP最高點"
+    ]
+   },
+   {
+    "id": "ch11-mc9",
+    "chapter": 11,
+    "type": "mc",
+    "num": 9,
+    "stem": "邊際報酬遞減最適合描述下列何種情況？",
+    "answer": "B",
+    "explanation": "其他要素固定時，MP最終下降。",
+    "hint": "邊際報酬遞減的前提是至少有一種要素固定；看看哪個選項符合「其他要素固定、只增加一種要素」的情境。",
+    "options": [
+     "所有投入同比增加",
+     "固定廠房下持續增加工人，新增工人的產出最終下降",
+     "產量永遠不變",
+     "增加工人必使總產量下降"
+    ]
+   },
+   {
+    "id": "ch11-mc10",
+    "chapter": 11,
+    "type": "mc",
+    "num": 10,
+    "stem": "若第4位工人的邊際產量仍為正但低於第3位，代表什麼？",
+    "answer": "B",
+    "explanation": "MP為正代表TP增加。",
+    "hint": "邊際產量仍為正，代表總產量還在增加還是已經下降？它比前一位小，又代表增幅如何變化？",
+    "options": [
+     "總產量下降",
+     "總產量增加但增幅減小",
+     "總產量不變",
+     "平均產量必為零"
+    ]
+   },
+   {
+    "id": "ch11-mc11",
+    "chapter": 11,
+    "type": "mc",
+    "num": 11,
+    "stem": "短期總成本的公式為何？",
+    "answer": "A",
+    "explanation": "TC為固定與變動成本之和。",
+    "hint": "總成本由兩類成本組成：一類不隨產量變、一類隨產量變，兩者是相加還是相減？",
+    "options": [
+     "TC＝TFC＋TVC",
+     "TC＝TFC－TVC",
+     "TC＝Q／ATC",
+     "TC＝MC×Q"
+    ]
+   },
+   {
+    "id": "ch11-mc12",
+    "chapter": 11,
+    "type": "mc",
+    "num": 12,
+    "stem": "某廠商總成本為3,000元、總變動成本為2,500元，固定成本為何？",
+    "answer": "B",
+    "explanation": "3,000－2,500＝500。",
+    "hint": "固定成本＝總成本－總變動成本。",
+    "options": [
+     "250元",
+     "500元",
+     "2,500元",
+     "3,000元"
+    ]
+   },
+   {
+    "id": "ch11-mc13",
+    "chapter": 11,
+    "type": "mc",
+    "num": 13,
+    "stem": "產量為零時，下列何者最可能仍須支付？",
+    "answer": "C",
+    "explanation": "短期固定成本可能持續存在。",
+    "hint": "產量為零時仍然要付的，是不隨產量變動的支出。",
+    "options": [
+     "原料用量成本",
+     "按件計酬工資",
+     "廠房固定租金",
+     "每單位包裝成本"
+    ]
+   },
+   {
+    "id": "ch11-mc14",
+    "chapter": 11,
+    "type": "mc",
+    "num": 14,
+    "stem": "某廠商固定成本600元，產量由10增至20，平均固定成本如何變化？",
+    "answer": "A",
+    "explanation": "600／10＝60，600／20＝30。",
+    "hint": "AFC＝TFC÷Q：先算 600÷10 與 600÷20，再對照選項的方向與數值。",
+    "options": [
+     "60元降至30元",
+     "30元升至60元",
+     "維持60元",
+     "維持30元"
+    ]
+   },
+   {
+    "id": "ch11-mc15",
+    "chapter": 11,
+    "type": "mc",
+    "num": 15,
+    "stem": "若TC＝1,000元、Q＝50，ATC為多少？",
+    "answer": "B",
+    "explanation": "ATC＝1,000／50＝20。",
+    "hint": "ATC＝TC÷Q，直接代入數字。",
+    "options": [
+     "10元",
+     "20元",
+     "50元",
+     "1,000元"
+    ]
+   },
+   {
+    "id": "ch11-mc16",
+    "chapter": 11,
+    "type": "mc",
+    "num": 16,
+    "stem": "若TVC＝800元、Q＝40，AVC為多少？",
+    "answer": "B",
+    "explanation": "AVC＝800／40＝20。",
+    "hint": "AVC＝TVC÷Q，直接代入數字。",
+    "options": [
+     "10元",
+     "20元",
+     "40元",
+     "800元"
+    ]
+   },
+   {
+    "id": "ch11-mc17",
+    "chapter": 11,
+    "type": "mc",
+    "num": 17,
+    "stem": "某廠商生產3單位的TC為21元，4單位為24元，第4單位的MC為何？",
+    "answer": "A",
+    "explanation": "MC＝24－21＝3。",
+    "hint": "邊際成本＝總成本的增量（後一產量減前一產量）。",
+    "options": [
+     "3元",
+     "4元",
+     "6元",
+     "24元"
+    ]
+   },
+   {
+    "id": "ch11-mc18",
+    "chapter": 11,
+    "type": "mc",
+    "num": 18,
+    "stem": "若生產50單位成本50,000元，51單位成本52,000元，第51單位MC為何？",
+    "answer": "B",
+    "explanation": "52,000－50,000＝2,000。",
+    "hint": "邊際成本＝第 51 單位造成的總成本增加額。",
+    "options": [
+     "1,000元",
+     "2,000元",
+     "50,000元",
+     "52,000元"
+    ]
+   },
+   {
+    "id": "ch11-mc19",
+    "chapter": 11,
+    "type": "mc",
+    "num": 19,
+    "stem": "下列何者是平均總成本的正確公式？",
+    "answer": "C",
+    "explanation": "ATC由AFC與AVC組成。",
+    "hint": "把 TC＝TFC＋TVC 兩邊同除以 Q，ATC 會拆成哪兩個平均成本的組合？",
+    "options": [
+     "ATC＝TFC／Q",
+     "ATC＝TVC／Q",
+     "ATC＝AFC＋AVC",
+     "ATC＝ΔTC／ΔQ"
+    ]
+   },
+   {
+    "id": "ch11-mc20",
+    "chapter": 11,
+    "type": "mc",
+    "num": 20,
+    "stem": "若MC小於ATC，隨產量增加，ATC通常會如何變化？",
+    "answer": "B",
+    "explanation": "較低的邊際成本拉低平均成本。",
+    "hint": "邊際值低於平均值，會把平均值往下拉。",
+    "options": [
+     "上升",
+     "下降",
+     "保持不變",
+     "必等於零"
+    ]
+   },
+   {
+    "id": "ch11-mc21",
+    "chapter": 11,
+    "type": "mc",
+    "num": 21,
+    "stem": "在典型U形成本曲線中，MC穿過ATC曲線的哪個位置？",
+    "answer": "B",
+    "explanation": "MC＝ATC於ATC最低點。",
+    "hint": "MC 穿過 ATC 的位置，正是 ATC 的極值點。",
+    "options": [
+     "最高點",
+     "最低點",
+     "縱軸截距",
+     "任意位置"
+    ]
+   },
+   {
+    "id": "ch11-mc22",
+    "chapter": 11,
+    "type": "mc",
+    "num": 22,
+    "stem": "在典型U形成本曲線中，MC與AVC交會時代表什麼？",
+    "answer": "A",
+    "explanation": "MC穿過AVC最低點。",
+    "hint": "MC 與 AVC 相交，代表 AVC 達到極值。",
+    "options": [
+     "AVC最低",
+     "AVC最高",
+     "AFC最低",
+     "TC為零"
+    ]
+   },
+   {
+    "id": "ch11-mc23",
+    "chapter": 11,
+    "type": "mc",
+    "num": 23,
+    "stem": "若勞動工資上升，其他條件不變，短期AVC曲線通常如何移動？",
+    "answer": "B",
+    "explanation": "變動投入價格上升推高AVC。",
+    "hint": "工資上升讓每單位產出的變動成本變高還是變低？AVC 曲線會跟著往哪個方向移？",
+    "options": [
+     "向下",
+     "向上",
+     "完全不變",
+     "變為水平線"
+    ]
+   },
+   {
+    "id": "ch11-mc24",
+    "chapter": 11,
+    "type": "mc",
+    "num": 24,
+    "stem": "若技術進步使相同勞動投入能生產更多產出，通常會如何影響成本？",
+    "answer": "A",
+    "explanation": "生產力提升通常降低單位成本。",
+    "hint": "技術進步讓單位投入產出更多，對單位成本有何影響？",
+    "options": [
+     "平均與邊際成本下降",
+     "平均與邊際成本上升",
+     "固定成本必歸零",
+     "總產量下降"
+    ]
+   },
+   {
+    "id": "ch11-mc25",
+    "chapter": 11,
+    "type": "mc",
+    "num": 25,
+    "stem": "長期平均成本（LRAC）曲線表示何者？",
+    "answer": "A",
+    "explanation": "LRAC為各產量的最低可行平均成本。",
+    "hint": "LRAC 上的每個點，都是在該產量下選了最適合的廠房規模後的平均成本——是最低還是最高？",
+    "options": [
+     "每個產量下最低可達平均總成本",
+     "每個產量下最高總成本",
+     "固定廠房的唯一成本曲線",
+     "每單位邊際收益"
+    ]
+   },
+   {
+    "id": "ch11-mc26",
+    "chapter": 11,
+    "type": "mc",
+    "num": 26,
+    "stem": "當產量擴張使LRAC下降，稱為何者？",
+    "answer": "B",
+    "explanation": "LRAC下降表示規模經濟。",
+    "hint": "產量擴大、單位成本下降，屬於哪一種規模現象？",
+    "options": [
+     "規模不經濟",
+     "規模經濟",
+     "邊際成本固定",
+     "固定報酬必然下降"
+    ]
+   },
+   {
+    "id": "ch11-mc27",
+    "chapter": 11,
+    "type": "mc",
+    "num": 27,
+    "stem": "當產量擴張使LRAC上升，稱為何者？",
+    "answer": "B",
+    "explanation": "LRAC上升表示規模不經濟。",
+    "hint": "產量擴大、單位成本上升，屬於哪一種規模現象？",
+    "options": [
+     "規模經濟",
+     "規模不經濟",
+     "固定報酬規模",
+     "邊際報酬必然遞增"
+    ]
+   },
+   {
+    "id": "ch11-mc28",
+    "chapter": 11,
+    "type": "mc",
+    "num": 28,
+    "stem": "所有投入要素均增加一倍，產量也恰好增加一倍，代表何者？",
+    "answer": "C",
+    "explanation": "投入與產出同比增加。",
+    "hint": "比較投入增加的倍數與產量增加的倍數：兩者相同時，對照三種規模報酬的定義是哪一種？",
+    "options": [
+     "規模報酬遞增",
+     "規模報酬遞減",
+     "固定規模報酬",
+     "邊際報酬遞減"
+    ]
+   },
+   {
+    "id": "ch11-mc29",
+    "chapter": 11,
+    "type": "mc",
+    "num": 29,
+    "stem": "長期平均成本達到最低值所對應的最小產量，稱為何者？",
+    "answer": "A",
+    "explanation": "MES是達最低LRAC的最小產量。",
+    "hint": "達到最低 LRAC 的最小產量，有一個專門名稱。",
+    "options": [
+     "最小效率規模",
+     "最大邊際產量",
+     "損益兩平價格",
+     "平均固定成本"
+    ]
+   },
+   {
+    "id": "ch11-mc30",
+    "chapter": 11,
+    "type": "mc",
+    "num": 30,
+    "stem": "下列何者正確區分「邊際報酬遞減」與「規模不經濟」？",
+    "answer": "B",
+    "explanation": "前者是短期生產概念，後者是長期成本概念。",
+    "hint": "一個是短期單一要素的概念，一個是長期全部投入的概念。",
+    "options": [
+     "兩者都只發生在短期",
+     "前者考察固定其他要素時增加單一投入；後者考察長期所有投入與成本",
+     "兩者完全相同",
+     "後者表示MP必為負"
+    ]
+   }
+  ]
+ },
+ {
+  "chapter": 12,
+  "title": "完全競爭市場",
+  "questions": [
+   {
+    "id": "ch12-tf1",
+    "chapter": 12,
+    "type": "tf",
+    "num": 1,
+    "stem": "完全競爭市場具有許多買者與賣者，單一廠商無法影響市場價格。",
+    "answer": "O",
+    "explanation": "單一廠商是價格接受者。",
+    "hint": "想想完全競爭市場裡廠商的家數，以及個別廠商對市場價格的影響力有多大。"
+   },
+   {
+    "id": "ch12-tf2",
+    "chapter": 12,
+    "type": "tf",
+    "num": 2,
+    "stem": "完全競爭廠商的產品必須具有明顯的品牌差異。",
+    "answer": "X",
+    "explanation": "完全競爭假設產品同質。",
+    "hint": "回想完全競爭對產品性質的假設：各家產品是同質，還是各有品牌差異？"
+   },
+   {
+    "id": "ch12-tf3",
+    "chapter": 12,
+    "type": "tf",
+    "num": 3,
+    "stem": "完全競爭廠商面對的需求曲線在既定市場價格下為水平線。",
+    "answer": "O",
+    "explanation": "個別廠商可按市場價格出售其產量。",
+    "hint": "個別廠商在既定市價下想賣多少都可以，需求曲線形狀是？"
+   },
+   {
+    "id": "ch12-tf4",
+    "chapter": 12,
+    "type": "tf",
+    "num": 4,
+    "stem": "完全競爭廠商的邊際收益等於市場價格。",
+    "answer": "O",
+    "explanation": "P＝MR＝AR。",
+    "hint": "價格固定時，多賣一單位增加的收益就是價格本身。"
+   },
+   {
+    "id": "ch12-tf5",
+    "chapter": 12,
+    "type": "tf",
+    "num": 5,
+    "stem": "總收益等於價格乘以銷售數量。",
+    "answer": "O",
+    "explanation": "TR＝P×Q。",
+    "hint": "把 TR 拆開想：每單位都賣同一個價格，賣出 Q 單位總共收到多少？"
+   },
+   {
+    "id": "ch12-tf6",
+    "chapter": 12,
+    "type": "tf",
+    "num": 6,
+    "stem": "完全競爭廠商追求利潤最大時，一定會選擇總收益最大的產量。",
+    "answer": "X",
+    "explanation": "須比較總收益與總成本，或 MR 與 MC。",
+    "hint": "利潤等於什麼？追求利潤最大和追求總收益最大，會選到同一個產量嗎？"
+   },
+   {
+    "id": "ch12-tf7",
+    "chapter": 12,
+    "type": "tf",
+    "num": 7,
+    "stem": "在適當的邊際成本上升區段，MR＝MC 是利潤最大化的重要條件。",
+    "answer": "O",
+    "explanation": "另須比較停業或退出選擇。",
+    "hint": "利潤最大化的邊際條件，比較的是 MR 與 MC。"
+   },
+   {
+    "id": "ch12-tf8",
+    "chapter": 12,
+    "type": "tf",
+    "num": 8,
+    "stem": "只要廠商發生經濟損失，短期就必須立即停業。",
+    "answer": "X",
+    "explanation": "價格不低於最低 AVC 時，繼續生產可能減少損失。",
+    "hint": "有經濟損失時，還要比較價格與 AVC 才能決定是否停業。"
+   },
+   {
+    "id": "ch12-tf9",
+    "chapter": 12,
+    "type": "tf",
+    "num": 9,
+    "stem": "短期中，即使產量為零，廠商仍可能負擔固定成本。",
+    "answer": "O",
+    "explanation": "短期固定成本不隨產量改變。",
+    "hint": "停業只是讓產量變成零，短期內哪些成本還是得照付？"
+   },
+   {
+    "id": "ch12-tf10",
+    "chapter": 12,
+    "type": "tf",
+    "num": 10,
+    "stem": "當市場價格低於最低平均變動成本時，完全競爭廠商短期應停業。",
+    "answer": "O",
+    "explanation": "此時生產不能涵蓋變動成本。",
+    "hint": "停業的判斷標準是價格能否彌補變動成本。"
+   },
+   {
+    "id": "ch12-tf11",
+    "chapter": 12,
+    "type": "tf",
+    "num": 11,
+    "stem": "完全競爭廠商的短期供給曲線為等於或高於最低 AVC 的 MC 曲線部分。",
+    "answer": "O",
+    "explanation": "須取 MC 上升區段。",
+    "hint": "短期供給曲線取自 MC 曲線中高於某個門檻的部分。"
+   },
+   {
+    "id": "ch12-tf12",
+    "chapter": 12,
+    "type": "tf",
+    "num": 12,
+    "stem": "當 P＝ATC 時，廠商的經濟利潤為零。",
+    "answer": "O",
+    "explanation": "總收益恰好涵蓋全部經濟成本。",
+    "hint": "P＝ATC 時，每單位收益剛好等於每單位成本。"
+   },
+   {
+    "id": "ch12-tf13",
+    "chapter": 12,
+    "type": "tf",
+    "num": 13,
+    "stem": "經濟利潤為零表示企業主沒有獲得任何報酬。",
+    "answer": "X",
+    "explanation": "經濟成本已包含正常利潤。",
+    "hint": "經濟成本裡有沒有包含企業主的機會成本？經濟利潤為零時，那部分有沒有被補償到？"
+   },
+   {
+    "id": "ch12-tf14",
+    "chapter": 12,
+    "type": "tf",
+    "num": 14,
+    "stem": "若 P 大於 ATC，廠商可獲得正的經濟利潤。",
+    "answer": "O",
+    "explanation": "每單位收益高於平均總成本。",
+    "hint": "每單位價格高於 ATC，總利潤的方向是正是負？"
+   },
+   {
+    "id": "ch12-tf15",
+    "chapter": 12,
+    "type": "tf",
+    "num": 15,
+    "stem": "長期完全競爭均衡下，通常不存在持續的超額經濟利潤。",
+    "answer": "O",
+    "explanation": "自由進出使經濟利潤趨於零。",
+    "hint": "長期有自由進出，正經濟利潤會吸引新廠商。"
+   },
+   {
+    "id": "ch12-tf16",
+    "chapter": 12,
+    "type": "tf",
+    "num": 16,
+    "stem": "長期均衡時，廠商通常在最低長期平均成本附近生產。",
+    "answer": "O",
+    "explanation": "自由進出與成本最小化共同作用。",
+    "hint": "長期自由進出會把市場價格壓到哪個成本水準附近？廠商的生產點會跟著落在哪裡？"
+   },
+   {
+    "id": "ch12-tf17",
+    "chapter": 12,
+    "type": "tf",
+    "num": 17,
+    "stem": "市場需求增加在短期可能使既有廠商獲得經濟利潤。",
+    "answer": "O",
+    "explanation": "市場價格短期可能上升。",
+    "hint": "短期廠商家數固定，需求增加會先反映在價格上。"
+   },
+   {
+    "id": "ch12-tf18",
+    "chapter": 12,
+    "type": "tf",
+    "num": 18,
+    "stem": "市場需求增加一定會使完全競爭產業的長期價格永久上升。",
+    "answer": "X",
+    "explanation": "長期價格變化取決於產業成本條件。",
+    "hint": "長期價格走向還要看產業擴張時投入價格如何變化。"
+   },
+   {
+    "id": "ch12-tf19",
+    "chapter": 12,
+    "type": "tf",
+    "num": 19,
+    "stem": "新技術降低生產成本，可能使廠商供給增加。",
+    "answer": "O",
+    "explanation": "成本下降使供給曲線向右移動。",
+    "hint": "成本降低後，廠商在相同價格下的供給意願會增加還是減少？"
+   },
+   {
+    "id": "ch12-tf20",
+    "chapter": 12,
+    "type": "tf",
+    "num": 20,
+    "stem": "在沒有外部性的標準完全競爭模型中，均衡產量能使總剩餘最大。",
+    "answer": "O",
+    "explanation": "均衡滿足邊際社會利益等於邊際社會成本。",
+    "hint": "無外部性時，市場價格同時等於哪兩個邊際量？這對總剩餘代表什麼？"
+   },
+   {
+    "id": "ch12-mc1",
+    "chapter": 12,
+    "type": "mc",
+    "num": 1,
+    "stem": "下列何者最符合完全競爭市場的特徵？",
+    "answer": "C",
+    "explanation": "完全競爭包含眾多廠商與同質產品。",
+    "hint": "回想完全競爭的三個基本假設：買賣者家數、產品性質、價格由誰決定。",
+    "options": [
+     "少數賣者",
+     "產品高度差異化",
+     "許多買賣者且產品同質",
+     "單一廠商決定市場價格"
+    ]
+   },
+   {
+    "id": "ch12-mc2",
+    "chapter": 12,
+    "type": "mc",
+    "num": 2,
+    "stem": "完全競爭廠商通常是：",
+    "answer": "B",
+    "explanation": "市場價格由市場供需決定。",
+    "hint": "個別廠商只能接受市場價格，角色名稱是？",
+    "options": [
+     "價格制定者",
+     "價格接受者",
+     "獨占者",
+     "市場需求決定者"
+    ]
+   },
+   {
+    "id": "ch12-mc3",
+    "chapter": 12,
+    "type": "mc",
+    "num": 3,
+    "stem": "個別完全競爭廠商的需求曲線為：",
+    "answer": "C",
+    "explanation": "廠商按既定市場價格銷售。",
+    "hint": "個別廠商在既定市價下，賣多賣少都不影響價格——這樣的需求曲線會是什麼形狀？",
+    "options": [
+     "向右下傾斜",
+     "垂直",
+     "水平",
+     "向右上傾斜"
+    ]
+   },
+   {
+    "id": "ch12-mc4",
+    "chapter": 12,
+    "type": "mc",
+    "num": 4,
+    "stem": "完全競爭廠商的平均收益 AR 等於：",
+    "answer": "B",
+    "explanation": "AR＝TR/Q＝P。",
+    "hint": "AR＝TR÷Q，價格固定時等於價格本身。",
+    "options": [
+     "總成本",
+     "市場價格",
+     "平均固定成本",
+     "平均變動成本"
+    ]
+   },
+   {
+    "id": "ch12-mc5",
+    "chapter": 12,
+    "type": "mc",
+    "num": 5,
+    "stem": "若市場價格為50元，售出20單位，總收益為多少？",
+    "answer": "B",
+    "explanation": "50×20＝1,000。",
+    "hint": "總收益＝價格 × 數量，直接相乘。",
+    "options": [
+     "500元",
+     "1,000元",
+     "1,500元",
+     "2,000元"
+    ]
+   },
+   {
+    "id": "ch12-mc6",
+    "chapter": 12,
+    "type": "mc",
+    "num": 6,
+    "stem": "價格固定為80元，產量由5增加至6單位，邊際收益為：",
+    "answer": "C",
+    "explanation": "MR＝ΔTR/ΔQ＝80。",
+    "hint": "邊際收益＝總收益增量 ÷ 數量增量；價格固定時等於價格。",
+    "options": [
+     "5元",
+     "6元",
+     "80元",
+     "480元"
+    ]
+   },
+   {
+    "id": "ch12-mc7",
+    "chapter": 12,
+    "type": "mc",
+    "num": 7,
+    "stem": "完全競爭廠商選擇最適產量的重要邊際條件是：",
+    "answer": "B",
+    "explanation": "MR＝MC 且須符合適當的最適性條件。",
+    "hint": "利潤最大化的邊際條件是比較 MR 與 MC。",
+    "options": [
+     "P＝AFC",
+     "MR＝MC",
+     "TR＝TC",
+     "AVC＝ATC"
+    ]
+   },
+   {
+    "id": "ch12-mc8",
+    "chapter": 12,
+    "type": "mc",
+    "num": 8,
+    "stem": "若MR大於MC，增加一單位產量通常會使利潤：",
+    "answer": "A",
+    "explanation": "額外收益大於額外成本。",
+    "hint": "MR＞MC 表示多生產一單位，收益增加比成本多。",
+    "options": [
+     "增加",
+     "減少",
+     "不變",
+     "必然變為零"
+    ]
+   },
+   {
+    "id": "ch12-mc9",
+    "chapter": 12,
+    "type": "mc",
+    "num": 9,
+    "stem": "若MR小於MC，廠商通常應：",
+    "answer": "B",
+    "explanation": "減少該單位生產可改善利潤。",
+    "hint": "MR＜MC 表示最後一單位是賺還是賠？產量應該往哪個方向調整？",
+    "options": [
+     "增加產量",
+     "降低產量",
+     "不改變產量",
+     "擴建廠房"
+    ]
+   },
+   {
+    "id": "ch12-mc10",
+    "chapter": 12,
+    "type": "mc",
+    "num": 10,
+    "stem": "若價格為40元，平均總成本為30元，產量為100單位，經濟利潤為：",
+    "answer": "B",
+    "explanation": "(40－30)×100＝1,000。",
+    "hint": "經濟利潤＝(P－ATC)×Q，代入數字計算。",
+    "options": [
+     "700元",
+     "1,000元",
+     "3,000元",
+     "4,000元"
+    ]
+   },
+   {
+    "id": "ch12-mc11",
+    "chapter": 12,
+    "type": "mc",
+    "num": 11,
+    "stem": "若價格為25元、ATC為30元、產量為100，經濟利潤為：",
+    "answer": "B",
+    "explanation": "(25－30)×100＝－500。",
+    "hint": "經濟利潤＝(P－ATC)×Q；P 低於 ATC 時為負值。",
+    "options": [
+     "500元",
+     "－500元",
+     "2,500元",
+     "－3,000元"
+    ]
+   },
+   {
+    "id": "ch12-mc12",
+    "chapter": 12,
+    "type": "mc",
+    "num": 12,
+    "stem": "短期停業點對應價格等於：",
+    "answer": "B",
+    "explanation": "短期停業價格為最低平均變動成本。",
+    "hint": "短期停業點的價格門檻，對應的是最低的哪一種平均成本？",
+    "options": [
+     "最低ATC",
+     "最低AVC",
+     "最低AFC",
+     "最高MC"
+    ]
+   },
+   {
+    "id": "ch12-mc13",
+    "chapter": 12,
+    "type": "mc",
+    "num": 13,
+    "stem": "當P低於最低AVC時，短期最適選擇通常是：",
+    "answer": "C",
+    "explanation": "無法彌補變動成本。",
+    "hint": "價格連變動成本都付不起時，繼續生產和停業，哪一邊的損失比較小？",
+    "options": [
+     "繼續生產",
+     "立即擴產",
+     "停業",
+     "價格加倍"
+    ]
+   },
+   {
+    "id": "ch12-mc14",
+    "chapter": 12,
+    "type": "mc",
+    "num": 14,
+    "stem": "若P高於AVC但低於ATC，廠商短期可能：",
+    "answer": "A",
+    "explanation": "生產能支付部分固定成本。",
+    "hint": "P 在 AVC 與 ATC 之間時，生產能補貼一部分固定成本。",
+    "options": [
+     "生產且承擔經濟損失",
+     "必然有經濟利潤",
+     "必然停業",
+     "沒有固定成本"
+    ]
+   },
+   {
+    "id": "ch12-mc15",
+    "chapter": 12,
+    "type": "mc",
+    "num": 15,
+    "stem": "在短期，廠商停業後仍須支付：",
+    "answer": "B",
+    "explanation": "短期固定成本仍存在。",
+    "hint": "停業後，哪些成本會跟著消失、哪些在短期內還是得照付？",
+    "options": [
+     "全部變動成本",
+     "固定成本",
+     "邊際成本",
+     "全部原料成本"
+    ]
+   },
+   {
+    "id": "ch12-mc16",
+    "chapter": 12,
+    "type": "mc",
+    "num": 16,
+    "stem": "完全競爭廠商的短期供給曲線是哪一段？",
+    "answer": "C",
+    "explanation": "只有符合生產條件的 MC 區段。",
+    "hint": "短期供給曲線取自 MC 曲線，但要從哪個價格門檻以上的區段才算數？",
+    "options": [
+     "ATC全部",
+     "AFC全部",
+     "最低AVC以上（含最低點）的上升MC",
+     "MR全部"
+    ]
+   },
+   {
+    "id": "ch12-mc17",
+    "chapter": 12,
+    "type": "mc",
+    "num": 17,
+    "stem": "若市場價格高於平均總成本，廠商：",
+    "answer": "A",
+    "explanation": "P＞ATC。",
+    "hint": "比較每單位售價與每單位平均總成本：售價比較高時，經濟利潤的方向是正是負？",
+    "options": [
+     "有正經濟利潤",
+     "有經濟損失",
+     "必然停業",
+     "只獲得負正常利潤"
+    ]
+   },
+   {
+    "id": "ch12-mc18",
+    "chapter": 12,
+    "type": "mc",
+    "num": 18,
+    "stem": "若市場價格恰等於ATC，則廠商：",
+    "answer": "B",
+    "explanation": "收益恰好補償經濟成本。",
+    "hint": "P 恰等於 ATC 時，收益剛好彌補全部經濟成本。",
+    "options": [
+     "有超額利潤",
+     "經濟利潤為零",
+     "必然有經濟損失",
+     "必須退出"
+    ]
+   },
+   {
+    "id": "ch12-mc19",
+    "chapter": 12,
+    "type": "mc",
+    "num": 19,
+    "stem": "完全競爭產業中正經濟利潤在長期通常會誘使：",
+    "answer": "B",
+    "explanation": "自由進入使市場供給增加。",
+    "hint": "產業裡存在正經濟利潤時，產業外的廠商會被吸引而採取什麼行動？",
+    "options": [
+     "廠商退出",
+     "新廠商進入",
+     "需求曲線消失",
+     "固定成本歸零"
+    ]
+   },
+   {
+    "id": "ch12-mc20",
+    "chapter": 12,
+    "type": "mc",
+    "num": 20,
+    "stem": "完全競爭產業長期經濟損失通常會造成：",
+    "answer": "B",
+    "explanation": "虧損誘發退出。",
+    "hint": "長期持續虧損、撐不下去的廠商，最終會做出什麼選擇？",
+    "options": [
+     "新廠商進入",
+     "部分廠商退出",
+     "所有廠商增加產量",
+     "市場價格永遠下降"
+    ]
+   },
+   {
+    "id": "ch12-mc21",
+    "chapter": 12,
+    "type": "mc",
+    "num": 21,
+    "stem": "長期均衡的典型條件為：",
+    "answer": "A",
+    "explanation": "長期自由進出與效率條件。",
+    "hint": "長期均衡要同時滿足利潤最大化條件，以及自由進出後的零經濟利潤條件——兩者合起來是哪個選項？",
+    "options": [
+     "P＝MR＝MC＝最低LRAC",
+     "P＜AVC",
+     "MR＝0",
+     "P＞ATC永久不變"
+    ]
+   },
+   {
+    "id": "ch12-mc22",
+    "chapter": 12,
+    "type": "mc",
+    "num": 22,
+    "stem": "長期均衡經濟利潤為零代表：",
+    "answer": "C",
+    "explanation": "正常利潤是經濟成本的一部分。",
+    "hint": "想想經濟成本裡面包不包含企業主的機會成本（正常利潤）？這決定了零經濟利潤的含意。",
+    "options": [
+     "會計利潤必然為零",
+     "企業未補償機會成本",
+     "已包含正常利潤",
+     "廠商不支付工資"
+    ]
+   },
+   {
+    "id": "ch12-mc23",
+    "chapter": 12,
+    "type": "mc",
+    "num": 23,
+    "stem": "市場需求短期增加且廠商數固定時，通常：",
+    "answer": "A",
+    "explanation": "短期市場供給有限。",
+    "hint": "短期內廠商家數與供給都來不及調整，需求增加會先反映在價格還是數量上？",
+    "options": [
+     "市場價格上升",
+     "市場價格必然下降",
+     "供給立即無限增加",
+     "所有廠商退出"
+    ]
+   },
+   {
+    "id": "ch12-mc24",
+    "chapter": 12,
+    "type": "mc",
+    "num": 24,
+    "stem": "若產業為固定成本產業，長期需求增加後的市場價格通常：",
+    "answer": "A",
+    "explanation": "固定成本產業長期供給水平。",
+    "hint": "先想固定成本產業的長期供給曲線形狀：投入價格不隨擴張改變時，長期價格會回到哪裡？",
+    "options": [
+     "回到原長期均衡價格",
+     "必然永久上升",
+     "必然降為零",
+     "等於平均固定成本"
+    ]
+   },
+   {
+    "id": "ch12-mc25",
+    "chapter": 12,
+    "type": "mc",
+    "num": 25,
+    "stem": "若產業擴張造成投入價格上升，稱為：",
+    "answer": "B",
+    "explanation": "產業擴張推高成本。",
+    "hint": "產業擴張推高投入價格，使長期成本上升，名稱是？",
+    "options": [
+     "遞減成本產業",
+     "遞增成本產業",
+     "固定成本產業",
+     "獨占市場"
+    ]
+   },
+   {
+    "id": "ch12-mc26",
+    "chapter": 12,
+    "type": "mc",
+    "num": 26,
+    "stem": "新技術使廠商邊際成本下降，短期供給曲線通常：",
+    "answer": "B",
+    "explanation": "在相同價格可供給更多。",
+    "hint": "成本下降時，廠商在相同價格下願意供給更多還是更少？供給曲線會往哪個方向移？",
+    "options": [
+     "左移",
+     "右移",
+     "不變",
+     "變成垂直"
+    ]
+   },
+   {
+    "id": "ch12-mc27",
+    "chapter": 12,
+    "type": "mc",
+    "num": 27,
+    "stem": "完全競爭市場達成配置效率的條件為：",
+    "answer": "A",
+    "explanation": "邊際社會利益等於邊際社會成本。",
+    "hint": "配置效率要求最後一單位的邊際社會利益與邊際社會成本達到什麼關係？",
+    "options": [
+     "MSB＝MSC",
+     "TR＝0",
+     "P＝AFC",
+     "固定成本最大"
+    ]
+   },
+   {
+    "id": "ch12-mc28",
+    "chapter": 12,
+    "type": "mc",
+    "num": 28,
+    "stem": "若沒有外部性，競爭均衡中市場價格通常等於：",
+    "answer": "A",
+    "explanation": "需求反映 MSB，供給反映 MSC。",
+    "hint": "無外部性時，需求價格反映買方的邊際社會利益、供給價格反映邊際社會成本，均衡價格同時等於哪兩者？",
+    "options": [
+     "邊際社會利益與邊際社會成本",
+     "固定成本",
+     "總收益",
+     "平均固定成本"
+    ]
+   },
+   {
+    "id": "ch12-mc29",
+    "chapter": 12,
+    "type": "mc",
+    "num": 29,
+    "stem": "若市場價格為20元，MC在第10單位為18元、第11單位為23元，且其他條件適當，應選擇：",
+    "answer": "B",
+    "explanation": "第10單位MR＞MC，第11單位MR＜MC。",
+    "hint": "逐單位比較 MR（價格）與 MC，生產到 MR 仍不小於 MC 的最後一單位。",
+    "options": [
+     "9單位",
+     "10單位",
+     "11單位",
+     "12單位"
+    ]
+   },
+   {
+    "id": "ch12-mc30",
+    "chapter": 12,
+    "type": "mc",
+    "num": 30,
+    "stem": "若總收益由4,000增至6,000元，產量由2增至3單位，邊際收益為：",
+    "answer": "B",
+    "explanation": "(6,000－4,000)/(3－2)＝2,000。",
+    "hint": "邊際收益＝總收益增量 ÷ 數量增量，代入數字。",
+    "options": [
+     "1,000元",
+     "2,000元",
+     "4,000元",
+     "6,000元"
+    ]
+   }
+  ]
+ }
+]</script>
+    <script>
+      "use strict";
+      // ---------- 題庫 ----------
+      var BANK = JSON.parse(document.getElementById("bank-data").textContent);
+      var ALL_QUESTIONS = [];
+      BANK.forEach(function (c) { ALL_QUESTIONS = ALL_QUESTIONS.concat(c.questions); });
+      var CHAPTER_TITLE = {};
+      BANK.forEach(function (c) { CHAPTER_TITLE[c.chapter] = c.title; });
+
+      var CHAPTER_META = {
+        8: { icon: "heart", accent: "#7c3aed", soft: "rgba(124, 58, 237, 0.12)" },
+        9: { icon: "click", accent: "#db2777", soft: "rgba(219, 39, 119, 0.12)" },
+        11: { icon: "factory", accent: "#ea580c", soft: "rgba(234, 88, 12, 0.13)" },
+        12: { icon: "store", accent: "#0284c7", soft: "rgba(2, 132, 199, 0.12)" }
+      };
+      var FALLBACK_META = { icon: "book", accent: "#7c3aed", soft: "rgba(124, 58, 237, 0.12)" };
+
+      var MODES = [
+        { key: "easy", label: "簡單", desc: "直接顯示答案", cls: "mode-easy", icon: "book" },
+        { key: "medium", label: "中級", desc: "提示＋即時解析", cls: "mode-medium", icon: "bulb" },
+        { key: "hard", label: "困難", desc: "無提示挑戰", cls: "mode-hard", icon: "flame" }
+      ];
+      var MODE_NAME = { easy: "簡單", medium: "中級", hard: "困難" };
+      var MODE_ICON = { easy: "book", medium: "bulb", hard: "flame" };
+
+      // ---------- 圖示（內嵌 SVG） ----------
+      var ICON_PATHS = {
+        sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+        moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+        home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+        check: '<path d="M20 6 9 17l-5-5"/>',
+        x: '<path d="M18 6 6 18M6 6l12 12"/>',
+        checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+        xCircle: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
+        chevL: '<path d="m15 18-6-6 6-6"/>',
+        chevR: '<path d="m9 18 6-6-6-6"/>',
+        chevD: '<path d="m6 9 6 6 6-6"/>',
+        trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+        trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/>',
+        book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+        bookText: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8M8 11h6"/>',
+        bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+        flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+        heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+        click: '<path d="m9 9 5 12 1.8-5.2L21 14Z"/><path d="M7.188 2.239l.777 2.897"/><path d="M5.136 7.965l-2.898-.777"/><path d="M13.95 4.05l-2.122 2.122"/><path d="m11.828 6.172-2.122-2.122"/>',
+        factory: '<path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1M12 18h1M7 18h1"/>',
+        store: '<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>',
+        layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+        sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M1 14h6M9 8h6M17 16h6"/>',
+        listChecks: '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+        trending: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+        sparkles: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+        target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+        timer: '<path d="M10 2h4"/><path d="M12 14v-4"/><circle cx="12" cy="14" r="8"/>',
+        gauge: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+        rotate: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+        download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+        badgeCheck: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>'
+      };
+      function icon(name, size) {
+        size = size || 18;
+        return '<span class="icon" aria-hidden="true"><svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICON_PATHS[name] || "") + "</svg></span>";
+      }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      // ---------- 麻糬小夥伴 ----------
+      var mochiSeq = 0;
+      function mochi(mood, size, floatCls) {
+        mochiSeq += 1;
+        var gid = "mochi-g" + mochiSeq;
+        var eyes, mouth, extra = "";
+        if (mood === "happy" || mood === "cheer") {
+          eyes = '<path d="M39 62 Q46 54 53 62" fill="none" stroke="#43305e" stroke-width="3.2" stroke-linecap="round"/><path d="M67 62 Q74 54 81 62" fill="none" stroke="#43305e" stroke-width="3.2" stroke-linecap="round"/>';
+        } else {
+          eyes = '<circle cx="46" cy="60" r="3.6" fill="#43305e"/><circle cx="74" cy="60" r="3.6" fill="#43305e"/>';
+        }
+        if (mood === "cheer") {
+          mouth = '<path d="M50 68 Q60 84 70 68 Q60 73 50 68 Z" fill="#8a4460"/><ellipse cx="60" cy="74" rx="4.4" ry="2.4" fill="#f9a8d4"/>';
+          extra = '<ellipse cx="13" cy="50" rx="9" ry="5.6" fill="url(#' + gid + ')" stroke="#e3ccff" stroke-width="2" transform="rotate(-34 13 50)"/><ellipse cx="107" cy="50" rx="9" ry="5.6" fill="url(#' + gid + ')" stroke="#e3ccff" stroke-width="2" transform="rotate(34 107 50)"/><path d="M18 12 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#fbbf24"/><path d="M102 6 l1.4 3.3 3.3 1.4 -3.3 1.4 -1.4 3.3 -1.4 -3.3 -3.3 -1.4 3.3 -1.4 Z" fill="#e879f9"/>';
+        } else if (mood === "happy") {
+          mouth = '<path d="M52 69 Q60 79 68 69" fill="none" stroke="#43305e" stroke-width="3.2" stroke-linecap="round"/>';
+        } else if (mood === "sad") {
+          mouth = '<path d="M54 77 Q60 71 66 77" fill="none" stroke="#43305e" stroke-width="3.2" stroke-linecap="round"/>';
+          extra = '<path d="M38 49 L53 54" stroke="#43305e" stroke-width="3" stroke-linecap="round"/><path d="M82 49 L67 54" stroke="#43305e" stroke-width="3" stroke-linecap="round"/><path d="M99 34 C103 41 104 45 104 48 a5 5 0 1 1 -10 0 C94 45 95 41 99 34 Z" fill="#93c5fd"/>';
+        } else {
+          mouth = '<path d="M53 71 Q60 77 67 71" fill="none" stroke="#43305e" stroke-width="3.2" stroke-linecap="round"/>';
+        }
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 120 112" role="img" aria-label="麻糬小夥伴" class="' + (floatCls ? "mochi-float" : "") + '"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#ffeef8"/></linearGradient></defs>' + extra +
+          '<path d="M60 15 C87 15 103 36 103 61 C103 89 84 100 60 100 C36 100 17 89 17 61 C17 36 33 15 60 15 Z" fill="url(#' + gid + ')" stroke="#e3ccff" stroke-width="2.5"/>' +
+          '<path d="M60 15 C57 8 61 3 68 2 C70 9 66 14 60 15 Z" fill="#86efac" stroke="#4ade80" stroke-width="1.6"/>' +
+          '<ellipse cx="35" cy="71" rx="6.4" ry="3.8" fill="#fda4af" opacity="0.7"/><ellipse cx="85" cy="71" rx="6.4" ry="3.8" fill="#fda4af" opacity="0.7"/>' +
+          eyes + mouth + "</svg>";
+      }
+
+      // ---------- 正確率圓環 ----------
+      var ringSeq = 0;
+      function ring(value, size, stroke, label, numText, capText) {
+        ringSeq += 1;
+        var gid = "rg" + ringSeq;
+        var r = (size - stroke) / 2;
+        var c = 2 * Math.PI * r;
+        var clamped = Math.max(0, Math.min(100, value));
+        return '<div class="ring-wrap" style="width:' + size + "px;height:" + size + 'px" role="img" aria-label="' + esc(label) + '">' +
+          '<svg width="' + size + '" height="' + size + '" style="transform:rotate(-90deg)"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#e879f9"/></linearGradient></defs>' +
+          '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="var(--track)" stroke-width="' + stroke + '"/>' +
+          '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="url(#' + gid + ')" stroke-width="' + stroke + '" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + c * (1 - clamped / 100) + '" style="transition:stroke-dashoffset 0.8s ease"/></svg>' +
+          '<div class="ring-center"><span class="ring-num" style="font-size:' + (size >= 150 ? "2.25rem" : "1.5rem") + '">' + esc(numText) + '</span><span class="ring-cap">' + esc(capText) + "</span></div></div>";
+      }
+
+      // ---------- 等級 ----------
+      function gradeOf(acc) {
+        if (acc >= 90) return { grade: "S", style: "linear-gradient(120deg,#f59e0b,#ec4899)", note: "傳說級表現" };
+        if (acc >= 80) return { grade: "A", style: "linear-gradient(120deg,#7c3aed,#d946ef)", note: "優秀，接近滿分" };
+        if (acc >= 70) return { grade: "B", style: "linear-gradient(120deg,#0284c7,#38bdf8)", note: "穩穩地進步中" };
+        if (acc >= 60) return { grade: "C", style: "linear-gradient(120deg,#d97706,#fbbf24)", note: "及格了，再拚一點" };
+        return { grade: "D", style: "linear-gradient(120deg,#64748b,#94a3b8)", note: "先補觀念再挑戰" };
+      }
+
+      // ---------- 學習紀錄（瀏覽器 localStorage） ----------
+      var RECORDS_KEY = "econ-records-v1";
+      function loadRecords() {
+        try {
+          var raw = localStorage.getItem(RECORDS_KEY);
+          if (raw) {
+            var r = JSON.parse(raw);
+            if (r && typeof r.sessions === "number") return r;
+          }
+        } catch (e) {}
+        return { sessions: 0, answered: 0, correct: 0, lastAt: null, lastLabel: null, lastScore: null, lastTotal: null };
+      }
+      function saveRecords(r) {
+        try { localStorage.setItem(RECORDS_KEY, JSON.stringify(r)); } catch (e) {}
+      }
+      function recordSession(label, answered, correct, total) {
+        var r = loadRecords();
+        r.sessions += 1;
+        r.answered += answered;
+        r.correct += correct;
+        r.lastAt = new Date().toISOString();
+        r.lastLabel = label;
+        r.lastScore = correct;
+        r.lastTotal = total;
+        saveRecords(r);
+      }
+
+      // ---------- 主題 ----------
+      function currentTheme() {
+        return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+      }
+      function themeToggleHTML() {
+        var dark = currentTheme() === "dark";
+        return '<button type="button" class="glass theme-btn" data-action="toggle-theme" aria-label="' + (dark ? "切換為淺色模式" : "切換為深色模式") + '" title="' + (dark ? "切換為淺色模式" : "切換為深色模式") + '">' + icon(dark ? "sun" : "moon", 19) + "</button>";
+      }
+
+      // ---------- 場次 ----------
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function orderQuestions(qs) {
+        return shuffle(qs.filter(function (q) { return q.type === "tf"; }))
+          .concat(shuffle(qs.filter(function (q) { return q.type === "mc"; })));
+      }
+      function chapterSession(chapter, mode) {
+        var bank = null;
+        BANK.forEach(function (c) { if (c.chapter === chapter) bank = c; });
+        var qs = bank ? bank.questions : [];
+        return {
+          title: "第" + chapter + "章 " + (CHAPTER_TITLE[chapter] || ""),
+          label: "第" + chapter + "章・" + MODE_NAME[mode],
+          mode: mode, pool: orderQuestions(qs), base: qs, retryLabel: "重新挑戰本章"
+        };
+      }
+      function mixedSession(mode) {
+        return {
+          title: "期末大雜燴",
+          label: "期末大雜燴・" + MODE_NAME[mode],
+          mode: mode, pool: orderQuestions(ALL_QUESTIONS), base: ALL_QUESTIONS, retryLabel: "重新挑戰大雜燴"
+        };
+      }
+
+      // ---------- 全域狀態 ----------
+      var app = document.getElementById("app");
+      var view = "home"; // home | quiz | result
+      var session = null;
+      var idx = 0;
+      var answers = {};
+      var hintShown = {};
+      var hintUsed = {};
+      var elapsed = 0;
+      var startAt = 0;
+      var recorded = false;
+      var confirmClear = false;
+      var weakOpen = {};
+
+      function startSession(s) {
+        session = s;
+        idx = 0;
+        answers = {};
+        hintShown = {};
+        hintUsed = {};
+        elapsed = 0;
+        startAt = Date.now();
+        recorded = false;
+        weakOpen = {};
+        view = "quiz";
+        render();
+        window.scrollTo({ top: 0 });
+      }
+      function goHome() {
+        session = null;
+        view = "home";
+        confirmClear = false;
+        render();
+        window.scrollTo({ top: 0 });
+      }
+      function render() {
+        if (view === "quiz" && session) renderQuiz();
+        else if (view === "result" && session) renderResult();
+        else renderHome();
+      }
+
+      // ---------- 首頁 ----------
+      function renderHome() {
+        var r = loadRecords();
+        var accuracy = r.answered > 0 ? Math.round(r.correct / r.answered * 100) : null;
+        var lastDate = "";
+        if (r.lastAt) {
+          var d = new Date(r.lastAt);
+          if (!isNaN(d.getTime())) {
+            lastDate = d.toLocaleString("zh-TW", { year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+          }
+        }
+        var html = '<main class="wrap-home">';
+        html += '<div class="top-row"><span class="chip pill">' + icon("sparkles", 14) + "期末複習・陪你過關</span>" + themeToggleHTML() + "</div>";
+
+        // Hero
+        html += '<header class="hero"><div class="mochi-col">' + mochi("normal", 118, true) +
+          '<span class="chip" style="border-radius:999px;padding:0.25rem 0.75rem;font-size:0.75rem;font-weight:800">麻糬陪你一起練</span></div>' +
+          '<div style="min-width:0"><h1>經濟學期末<span class="grad-text">過關斬將</span></h1>' +
+          '<p class="lead">收錄第 8、9、11、12 章共 200 題，先測是非題、再測選擇題。挑一章、選個難度，麻糬陪你馬上開始練功！</p>' +
+          '<div class="hero-chips">' +
+          '<span class="chip pill">' + icon("layers", 14) + "4 章完整題庫</span>" +
+          '<span class="chip pill">' + icon("listChecks", 14) + "200 題附解析</span>" +
+          '<span class="chip pill">' + icon("sliders", 14) + "3 種練習模式</span>" +
+          "</div></div></header>";
+
+        // 學習紀錄
+        html += '<section aria-label="我的學習紀錄" class="glass card"><div class="card-head"><h2><span class="chip head-ico">' + icon("trending", 18) + "</span>我的學習紀錄</h2>";
+        if (!confirmClear) {
+          html += '<button type="button" class="clear-btn" data-action="ask-clear"' + (r.sessions === 0 ? " disabled" : "") + ">" + icon("trash", 14) + "清除紀錄</button>";
+        }
+        html += "</div>";
+        if (confirmClear) {
+          html += '<div class="confirm-bar"><span style="font-weight:700">確定要清除全部學習紀錄嗎？</span>' +
+            '<button type="button" class="btn-danger" data-action="do-clear">確定清除</button>' +
+            '<button type="button" class="glass btn-ghost" data-action="cancel-clear">取消</button></div>';
+        }
+        html += '<div class="records-flex">' +
+          ring(accuracy == null ? 0 : accuracy, 118, 11, "累積正確率 " + (accuracy == null ? "尚無紀錄" : accuracy + "%"), accuracy == null ? "—" : accuracy + "%", "累積正確率") +
+          '<dl class="stat-grid" style="margin:0">' +
+          '<div class="tile stat"><dt>' + icon("trophy", 13) + '<span class="long">完成測驗次數</span><span class="short">完成次數</span></dt><dd>' + r.sessions + "</dd></div>" +
+          '<div class="tile stat"><dt>' + icon("listChecks", 13) + '<span class="long">累積作答題數</span><span class="short">作答題數</span></dt><dd>' + r.answered + "</dd></div>" +
+          '<div class="tile stat"><dt>' + icon("checkCircle", 13) + '<span class="long">累積答對題數</span><span class="short">答對題數</span></dt><dd>' + r.correct + "</dd></div>" +
+          "</dl></div>";
+        if (r.lastLabel) {
+          html += '<p class="last-line">最近一次：' + esc(r.lastLabel) + "，得分 " + r.lastScore + " / " + r.lastTotal + (lastDate ? "（" + lastDate + "）" : "") + "</p>";
+        } else {
+          html += '<p class="last-line">最近一次：尚無紀錄。完成一輪中級或困難模式的測驗後，這裡會留下你的成績。</p>';
+        }
+        html += "</section>";
+
+        // 章節卡
+        html += '<section aria-label="選擇章節" class="chapters">';
+        BANK.forEach(function (c) {
+          var meta = CHAPTER_META[c.chapter] || FALLBACK_META;
+          html += '<article class="glass chapter-card">' +
+            '<div class="accent-bar" style="background:linear-gradient(90deg,' + meta.accent + "," + meta.accent + '00)" aria-hidden="true"></div>' +
+            '<div class="ch-head"><div class="ch-title"><span class="ch-ico" style="background:' + meta.soft + ";color:" + meta.accent + '">' + icon(meta.icon, 24) + "</span>" +
+            "<h3>第" + c.chapter + "章<span>" + esc(c.title) + "</span></h3></div>" +
+            '<span class="count-badge" style="background:' + meta.soft + ";color:" + meta.accent + '">50 題</span></div>' +
+            '<p class="ch-desc">是非題 20 題 ＋ 單選題 30 題</p>' +
+            '<div class="mode-list">' +
+            MODES.map(function (m) {
+              return '<button type="button" class="mode-btn ' + m.cls + '" data-action="start-chapter" data-chapter="' + c.chapter + '" data-mode="' + m.key + '">' +
+                '<span class="m-ico">' + icon(m.icon, 16) + "</span>" + m.label + '<span class="m-desc">' + m.desc + "</span></button>";
+            }).join("") +
+            "</div></article>";
+        });
+
+        // 大雜燴
+        html += '<article class="mixed grad-bg"><div class="blob" style="right:-3rem;top:-3rem;width:11rem;height:11rem"></div><div class="blob" style="right:6rem;bottom:-4rem;width:9rem;height:9rem"></div>' +
+          '<div class="mixed-inner"><div class="ch-head"><h3 style="display:flex;align-items:center;gap:0.75rem;font-size:1.25rem;font-weight:800;margin:0"><span class="ch-ico" style="background:rgba(255,255,255,0.2)">' + icon("flame", 24) + '</span>期末大雜燴</h3>' +
+          '<span class="count-badge" style="background:rgba(255,255,255,0.2);color:#fff">200 題</span></div>' +
+          '<p style="margin-top:0.75rem;font-size:0.875rem;line-height:1.7">跨章綜合挑戰：第 8、9、11、12 章全部題目，先打亂全部是非題、再打亂全部選擇題，一次練個夠！</p>' +
+          '<div class="mixed-modes">' +
+          MODES.map(function (m) {
+            return '<button type="button" class="mode-btn ' + m.cls + '" data-action="start-mixed" data-mode="' + m.key + '">' +
+              '<span class="m-ico">' + icon(m.icon, 16) + "</span>" + m.label + '<span class="m-desc">' + m.desc + "</span></button>";
+          }).join("") +
+          "</div></div></article>";
+        html += "</section>";
+
+        // 下載單一 HTML
+        html += '<div class="download-row"><button type="button" class="glass download-btn" data-action="download">' + icon("download", 16) + "下載這個網站的 HTML 檔</button>" +
+          "<p>這是一個自包含的單一檔案，放上 GitHub Pages 就能直接使用；學習紀錄會保存在各自的瀏覽器裡。</p></div>";
+
+        html += "</main>";
+        app.innerHTML = html;
+      }
+
+      // ---------- 作答頁 ----------
+      var HAPPY_LINES = ["這題拿下了，太穩了！", "觀念很清楚，繼續保持！", "答對啦，你比想像中更強！"];
+      var SAD_LINES = ["沒關係，看完解析下次就會了！", "這題容易踩坑，記住它就賺到！", "差一點點，把觀念補起來就好！"];
+      var LETTERS = ["A", "B", "C", "D"];
+
+      function answerText(qq) {
+        if (qq.type === "tf") return qq.answer === "O" ? "O（正確）" : "X（錯誤）";
+        var i = LETTERS.indexOf(qq.answer);
+        return qq.answer + "．" + (qq.options && qq.options[i] ? qq.options[i] : "");
+      }
+      function yourText(qq) {
+        var v = answers[qq.id];
+        if (v === undefined) return "未作答";
+        if (qq.type === "tf") return v === "O" ? "O（正確）" : "X（錯誤）";
+        var i = LETTERS.indexOf(v);
+        return v + "．" + (qq.options && qq.options[i] ? qq.options[i] : "");
+      }
+      function currentScore() {
+        var n = 0;
+        session.pool.forEach(function (x) { if (answers[x.id] === x.answer) n += 1; });
+        return n;
+      }
+
+      function renderQuiz() {
+        var pool = session.pool, mode = session.mode;
+        var scored = mode !== "easy";
+        var q = pool[idx];
+        if (!q) { goHome(); return; }
+        var total = pool.length;
+        var tfTotal = pool.filter(function (x) { return x.type === "tf"; }).length;
+        var mcTotal = total - tfTotal;
+        var tfDone = Math.min(idx + 1, tfTotal);
+        var mcDone = Math.max(0, idx + 1 - tfTotal);
+        var percent = total > 0 ? Math.round((idx + 1) / total * 100) : 0;
+        var score = currentScore();
+        var cur = answers[q.id];
+        var isLast = idx === total - 1;
+        var meta = CHAPTER_META[q.chapter] || FALLBACK_META;
+        var optionValues = q.type === "tf" ? ["O", "X"] : LETTERS.slice();
+
+        var html = '<main class="wrap-quiz">';
+        // Sticky 頂部
+        html += '<div class="sticky-top"><div class="quiz-bar">' +
+          '<button type="button" class="glass menu-btn" data-action="home" aria-label="回到主選單">' + icon("home", 16) + "選單</button>" +
+          '<span class="quiz-title">' + esc(session.title) + "・" + MODE_NAME[mode] + "</span>" +
+          (scored
+            ? '<span class="grad-bg score-badge">' + icon("trophy", 14) + "得分 " + score + "</span>"
+            : '<span class="chip" style="border-radius:999px;padding:0.375rem 0.875rem;font-size:0.875rem;font-weight:900;flex-shrink:0">瀏覽模式</span>') +
+          themeToggleHTML() + "</div>" +
+          '<div class="progress-meta"><span style="font-weight:800;font-variant-numeric:tabular-nums">第 ' + (idx + 1) + " 題 / 共 " + total + " 題</span>" +
+          '<span style="font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums">' + percent + "%</span>" +
+          '<span style="color:var(--dim);font-variant-numeric:tabular-nums">是非題 ' + tfDone + " / " + tfTotal + "・選擇題 " + mcDone + " / " + mcTotal + "</span></div>" +
+          '<div class="progress-track" role="progressbar" aria-valuenow="' + (idx + 1) + '" aria-valuemin="1" aria-valuemax="' + total + '" aria-label="作答進度"><div class="grad-bg progress-fill" style="width:' + percent + '%"></div></div></div>';
+
+        // 題目卡
+        html += '<article class="glass q-card"><div class="q-tags">' +
+          '<span class="chip pill">' + icon(q.type === "tf" ? "badgeCheck" : "listChecks", 13) + (q.type === "tf" ? "是非題" : "單選題") + "</span>" +
+          '<span class="pill" style="background:' + meta.soft + ";color:" + meta.accent + '">' + icon("bookText", 13) + "第" + q.chapter + "章 " + esc(CHAPTER_TITLE[q.chapter] || "") + "</span>" +
+          '<span class="chip pill">' + icon(MODE_ICON[mode], 13) + MODE_NAME[mode] + "模式</span></div>" +
+          '<h2 class="q-stem">' + q.num + ". " + esc(q.stem) + "</h2>";
+
+        // 提示（僅中級）
+        if (mode === "medium") {
+          if (hintShown[q.id]) {
+            html += '<div class="hint-box"><p class="hint-panel">' + icon("bulb", 17) + '<span><span style="font-weight:800">提示：</span>' + esc(q.hint) + "</span></p></div>";
+          } else if (cur === undefined) {
+            html += '<div class="hint-box"><button type="button" class="hint-btn" data-action="hint">' + icon("bulb", 16) + "顯示提示</button></div>";
+          }
+        }
+
+        // 選項
+        html += '<div class="options" role="group" aria-label="選項">';
+        optionValues.forEach(function (v) {
+          var label = q.type === "tf" ? (v === "O" ? "正確" : "錯誤") : (q.options && q.options[LETTERS.indexOf(v)] ? q.options[LETTERS.indexOf(v)] : "");
+          var cls = "opt", badgeCls = "opt-badge chip", badgeStyle = "", tail = "";
+          if (mode === "easy") {
+            if (v === q.answer) {
+              cls += " opt-answer"; badgeCls = "opt-badge badge-ok";
+              tail = '<span class="answer-tag">' + icon("check", 17) + "正確答案</span>";
+            }
+          } else if (cur !== undefined) {
+            if (v === q.answer) {
+              cls += " opt-correct"; badgeCls = "opt-badge badge-ok";
+              tail = '<span style="color:#22c55e;display:inline-flex;flex-shrink:0">' + icon("checkCircle", 21) + "</span>";
+            } else if (v === cur) {
+              cls += " opt-wrong"; badgeCls = "opt-badge badge-bad";
+              tail = '<span style="color:#ef4444;display:inline-flex;flex-shrink:0">' + icon("xCircle", 21) + "</span>";
+            } else {
+              cls += " opt-dim";
+            }
+          }
+          var disabled = (!scored || cur !== undefined) ? " disabled" : "";
+          html += '<button type="button" class="' + cls + '" data-action="choose" data-value="' + v + '"' + disabled + ' aria-label="選項 ' + v + " " + esc(label) + '">' +
+            '<span class="' + badgeCls + '"' + badgeStyle + ">" + v + '</span><span class="opt-label">' + esc(label) + "</span>" + tail + "</button>";
+        });
+        html += "</div>";
+
+        // 簡單模式解析
+        if (mode === "easy") {
+          html += '<div class="panel-expl"><p style="display:flex;align-items:center;gap:0.375rem;font-weight:800;margin:0">' + icon("badgeCheck", 18) + "正確答案：" + esc(answerText(q)) + "</p>" +
+            '<p class="expl-line">' + icon("bookText", 17) + "<span><span style=\"font-weight:700\">解析：</span>" + esc(q.explanation) + "</span></p></div>";
+        }
+
+        // 計分模式即時回饋
+        if (scored && cur !== undefined) {
+          var correct = cur === q.answer;
+          var line = correct ? HAPPY_LINES[idx % HAPPY_LINES.length] : SAD_LINES[idx % SAD_LINES.length];
+          html += '<div class="feedback ' + (correct ? "panel-ok" : "panel-bad") + '" role="status"><div class="fb-mochi">' + mochi(correct ? "happy" : "sad", 54, false) + "</div>" +
+            '<div style="min-width:0"><p class="fb-title">' + icon(correct ? "checkCircle" : "xCircle", 19) +
+            (correct ? "答對了！得分 +1" : "答錯了，正確答案是 " + esc(answerText(q))) +
+            '<span style="font-size:0.875rem;font-weight:700;opacity:0.8">麻糬：' + line + "</span></p>" +
+            '<p class="expl-line">' + icon("bookText", 17) + "<span><span style=\"font-weight:700\">解析：</span>" + esc(q.explanation) + "</span></p></div></div>";
+        }
+        if (scored && cur === undefined) {
+          var keys = q.type === "tf" ? ["O", "X"] : LETTERS;
+          html += '<p class="keys-hint"><span>點選選項作答，也可以用鍵盤：</span>' + keys.map(function (k) { return '<span class="kbd">' + k + "</span>"; }).join("") + "</p>";
+        }
+        html += "</article>";
+
+        // 底部導覽
+        html += '<div class="sticky-bottom"><nav class="glass nav-bar" aria-label="題目導覽">' +
+          '<button type="button" class="tile nav-btn" data-action="prev"' + (idx === 0 ? " disabled" : "") + ">" + icon("chevL", 18) + "上一題</button>" +
+          '<label class="jump-label"><span style="flex-shrink:0">跳至</span><select class="jump-select" data-action-select="jump" aria-label="跳至題號">' +
+          pool.map(function (x, i) {
+            return '<option value="' + i + '"' + (i === idx ? " selected" : "") + ">第 " + (i + 1) + " 題（" + (x.type === "tf" ? "是非" : "單選") + " " + x.num + "）</option>";
+          }).join("") + "</select></label>";
+        if (isLast) {
+          if (scored) {
+            html += '<button type="button" class="grad-bg nav-btn nav-primary" data-action="finish">' + icon("trophy", 17) + "查看結算</button>";
+          } else {
+            html += '<button type="button" class="grad-bg nav-btn nav-primary" data-action="home">' + icon("home", 17) + "完成瀏覽</button>";
+          }
+        } else {
+          html += '<button type="button" class="grad-bg nav-btn nav-primary" data-action="next"' + (scored && cur === undefined ? " disabled" : "") + ">下一題" + icon("chevR", 18) + "</button>";
+        }
+        html += "</nav>";
+        if (scored && !isLast && cur === undefined) html += '<p class="nav-note">作答後才能前往下一題</p>';
+        html += "</div></main>";
+        app.innerHTML = html;
+      }
+
+      function finishQuiz() {
+        elapsed = Math.max(1, Math.round((Date.now() - startAt) / 1000));
+        if (session.mode !== "easy" && !recorded) {
+          recorded = true;
+          var answeredCount = Object.keys(answers).length;
+          recordSession(session.label, answeredCount, currentScore(), session.pool.length);
+        }
+        weakOpen = {};
+        view = "result";
+        render();
+        window.scrollTo({ top: 0 });
+      }
+
+      // ---------- 結算頁 ----------
+      function fmtTime(s) {
+        return s >= 60 ? Math.floor(s / 60) + " 分 " + (s % 60) + " 秒" : s + " 秒";
+      }
+      function confettiHTML() {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "";
+        var colors = ["#7c3aed", "#d946ef", "#f59e0b", "#22c55e", "#38bdf8", "#fb7185"];
+        var out = '<div class="confetti-wrap" aria-hidden="true">';
+        for (var i = 0; i < 44; i++) {
+          var size = 6 + Math.random() * 7;
+          var round = Math.random() > 0.55;
+          out += '<span class="confetti-piece" style="left:' + (Math.random() * 100) + "%;width:" + size + "px;height:" + (round ? size : size * 0.55) + "px;background:" + colors[i % colors.length] + ";border-radius:" + (round ? "50%" : "2px") + ";animation-delay:" + (Math.random() * 0.7) + "s;animation-duration:" + (2.3 + Math.random() * 1.5) + 's"></span>';
+        }
+        return out + "</div>";
+      }
+      function weakList() {
+        return session.pool.filter(function (x) { return answers[x.id] !== x.answer || hintUsed[x.id]; });
+      }
+      function renderResult() {
+        var pool = session.pool, mode = session.mode;
+        var total = pool.length;
+        var score = currentScore();
+        var accuracy = total > 0 ? Math.round(score / total * 100) : 0;
+        var avg = total > 0 ? (elapsed / total).toFixed(1) : "0";
+        var weak = weakList();
+        var grade = gradeOf(accuracy);
+        var celebrate = accuracy >= 80;
+        var mood = accuracy >= 80 ? "cheer" : accuracy >= 50 ? "happy" : "sad";
+        var comment = accuracy >= 90 ? "太厲害了！這一章你已經掌握得非常好，麻糬為你驕傲，繼續保持！"
+          : accuracy >= 70 ? "表現不錯！把下面需要加強的題目再練一練，就能更上一層樓。"
+          : accuracy >= 50 ? "有進步的空間，跟著麻糬針對弱點特訓，把觀念補起來再挑戰一次。"
+          : "別灰心！先好好看過弱點題目的解析，搞懂觀念後再來挑戰，麻糬陪你。";
+
+        var html = '<main class="wrap-quiz">';
+        if (celebrate) html += confettiHTML();
+        html += '<div class="top-row" style="padding-top:1.25rem"><span class="chip pill" style="min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(session.title) + "・" + MODE_NAME[mode] + "模式</span></span>" + themeToggleHTML() + "</div>";
+
+        html += '<section class="glass result-hero"><div class="glow" style="left:-4rem;top:-4rem;width:12rem;height:12rem;background:var(--glow-1)"></div><div class="glow" style="right:-3rem;bottom:-5rem;width:13rem;height:13rem;background:var(--glow-2)"></div>' +
+          '<div class="result-inner"><div style="position:relative">' +
+          ring(accuracy, 168, 13, "正確率 " + accuracy + "%", accuracy + "%", "正確率") +
+          '<span class="grade-badge" style="background:' + grade.style + '" aria-label="等級 ' + grade.grade + '">' + grade.grade + " 級</span></div>" +
+          '<p class="result-score">' + score + ' <span style="font-size:1.125rem;color:var(--dim)">/ ' + total + " 題</span></p>" +
+          '<span class="chip" style="border-radius:999px;padding:0.25rem 0.75rem;font-size:0.75rem;font-weight:800;margin-top:0.5rem">' + grade.note + "</span>" +
+          '<div class="comment-row">' + mochi(mood, 76, celebrate) + '<p class="tile comment-bubble">' + comment + "</p></div>" +
+          '<dl class="stat-grid" style="margin:1.5rem 0 0">' +
+          '<div class="tile stat"><dt>' + icon("trophy", 13) + '答對題數</dt><dd style="font-size:1.25rem">' + score + " 題</dd></div>" +
+          '<div class="tile stat"><dt>' + icon("timer", 13) + '總用時</dt><dd style="font-size:1.25rem">' + fmtTime(elapsed) + "</dd></div>" +
+          '<div class="tile stat"><dt>' + icon("gauge", 13) + '平均每題</dt><dd style="font-size:1.25rem">' + avg + " 秒</dd></div>" +
+          "</dl></div></section>";
+
+        if (weak.length > 0) {
+          html += '<section aria-label="需要加強的題目" style="margin-top:1.75rem"><h2 class="weak-head">' + icon("target", 22) + "需要加強的題目（" + weak.length + ' 題）</h2>' +
+            '<p style="margin-top:0.25rem;font-size:0.875rem;color:var(--dim)">包含答錯、未作答，以及使用過提示的題目。點一下題目就能展開看解析。</p><div style="margin-top:1rem;display:flex;flex-direction:column;gap:0.75rem">';
+          weak.forEach(function (qq) { html += weakCardHTML(qq); });
+          html += "</div></section>";
+        } else {
+          html += '<p class="glass" style="margin-top:1.75rem;display:flex;align-items:center;justify-content:center;gap:0.5rem;border-radius:1.5rem;padding:1.25rem;text-align:center;font-weight:800"><span style="color:#22c55e;display:inline-flex">' + icon("badgeCheck", 20) + "</span>全部答對，而且沒有用任何提示，完美過關！</p>";
+        }
+
+        html += '<div class="action-list">';
+        if (weak.length > 0) {
+          html += '<button type="button" class="grad-bg action-btn" style="border:none;color:#fff;box-shadow:0 10px 24px rgba(124,58,237,0.3)" data-action="weak-train">' + icon("flame", 19) + "針對弱點進行特訓（" + weak.length + " 題）</button>";
+        }
+        html += '<button type="button" class="glass action-btn" data-action="retry">' + icon("rotate", 18) + esc(session.retryLabel) + "</button>" +
+          '<button type="button" class="glass action-btn" data-action="home">' + icon("home", 18) + "回到主選單</button></div>";
+        html += "</main>";
+        app.innerHTML = html;
+      }
+
+      function weakCardHTML(qq) {
+        var meta = CHAPTER_META[qq.chapter] || FALLBACK_META;
+        var a = answers[qq.id];
+        var open = !!weakOpen[qq.id];
+        var html = '<article class="glass weak-card"><button type="button" class="weak-toggle" data-action="weak-toggle" data-id="' + qq.id + '" aria-expanded="' + open + '">' +
+          '<span style="flex:1;min-width:0"><span style="display:flex;flex-wrap:wrap;gap:0.375rem;font-size:0.75rem;font-weight:800">' +
+          '<span class="chip" style="border-radius:999px;padding:0.25rem 0.625rem">' + (qq.type === "tf" ? "是非題" : "單選題") + "</span>" +
+          '<span style="border-radius:999px;padding:0.25rem 0.625rem;background:' + meta.soft + ";color:" + meta.accent + '">第' + qq.chapter + "章 " + esc(CHAPTER_TITLE[qq.chapter] || "") + "</span>";
+        if (a === undefined) html += '<span class="chip" style="border-radius:999px;padding:0.25rem 0.625rem">未作答</span>';
+        if (a !== undefined && a !== qq.answer) html += '<span style="display:inline-flex;align-items:center;gap:0.25rem;border-radius:999px;padding:0.25rem 0.625rem;background:var(--bad-bg);color:var(--bad-text)">' + icon("x", 12) + "答錯</span>";
+        if (hintUsed[qq.id]) html += '<span style="display:inline-flex;align-items:center;gap:0.25rem;border-radius:999px;padding:0.25rem 0.625rem;background:var(--hint-bg);color:var(--hint-text)">' + icon("bulb", 12) + "用過提示</span>";
+        html += '</span><span style="display:block;margin-top:0.625rem;font-weight:800;line-height:1.7">' + qq.num + ". " + esc(qq.stem) + "</span></span>" +
+          '<span class="spin' + (open ? " open" : "") + '" style="margin-top:0.25rem;flex-shrink:0;color:var(--dim);display:inline-flex">' + icon("chevD", 20) + "</span></button>";
+        if (open) {
+          html += '<div class="weak-body">';
+          if (qq.type === "mc" && qq.options) {
+            html += '<ul class="weak-opts">';
+            qq.options.forEach(function (o, i) {
+              var letter = LETTERS[i];
+              var isAns = letter === qq.answer;
+              var isYours = letter === a;
+              var style = isAns ? ' style="background:var(--ok-bg);color:var(--ok-text);font-weight:700"' : isYours ? ' style="background:var(--bad-bg);color:var(--bad-text)"' : "";
+              var badgeStyle = isAns ? ' style="background:#22c55e;color:#fff"' : isYours ? ' style="background:#ef4444;color:#fff"' : "";
+              html += "<li" + style + '><span class="mini-badge chip"' + badgeStyle + ">" + letter + "</span>" + esc(o) +
+                (isAns ? '<span style="display:inline-flex">' + icon("check", 15) + "</span>" : "") +
+                (isYours && !isAns ? '<span style="display:inline-flex">' + icon("x", 15) + "</span>" : "") + "</li>";
+            });
+            html += "</ul>";
+          }
+          html += '<p style="margin-top:0.625rem;font-size:15px">你的答案：<span style="font-weight:700">' + esc(yourText(qq)) + '</span>　正確答案：<span style="font-weight:700;color:var(--ok-text)">' + esc(answerText(qq)) + "</span></p>" +
+            '<p class="expl-line">' + icon("bookText", 17) + "<span><span style=\"font-weight:700\">解析：</span>" + esc(qq.explanation) + "</span></p></div>";
+        }
+        return html + "</article>";
+      }
+
+      // ---------- 下載單一 HTML 檔 ----------
+      function downloadHTML() {
+        var clone = document.documentElement.cloneNode(true);
+        var cloneApp = clone.querySelector("#app");
+        if (cloneApp) cloneApp.innerHTML = "";
+        clone.removeAttribute("data-theme");
+        var blob = new Blob(["<!doctype html>\n" + clone.outerHTML], { type: "text/html;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "econ-final-practice.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      }
+
+      // ---------- 事件處理 ----------
+      document.addEventListener("click", function (e) {
+        var el = e.target.closest ? e.target.closest("[data-action]") : null;
+        if (!el) return;
+        var action = el.getAttribute("data-action");
+        if (action === "toggle-theme") {
+          var next = currentTheme() === "dark" ? "light" : "dark";
+          document.documentElement.dataset.theme = next;
+          try { localStorage.setItem("econ-theme", next); } catch (err) {}
+          render();
+        } else if (action === "start-chapter") {
+          startSession(chapterSession(Number(el.getAttribute("data-chapter")), el.getAttribute("data-mode")));
+        } else if (action === "start-mixed") {
+          startSession(mixedSession(el.getAttribute("data-mode")));
+        } else if (action === "ask-clear") {
+          confirmClear = true; render();
+        } else if (action === "cancel-clear") {
+          confirmClear = false; render();
+        } else if (action === "do-clear") {
+          saveRecords({ sessions: 0, answered: 0, correct: 0, lastAt: null, lastLabel: null, lastScore: null, lastTotal: null });
+          confirmClear = false; render();
+        } else if (action === "download") {
+          downloadHTML();
+        } else if (action === "home") {
+          goHome();
+        } else if (action === "choose") {
+          if (!session || session.mode === "easy") return;
+          var q = session.pool[idx];
+          if (!q || answers[q.id] !== undefined) return;
+          answers[q.id] = el.getAttribute("data-value");
+          render();
+        } else if (action === "hint") {
+          var q2 = session.pool[idx];
+          if (q2) { hintShown[q2.id] = true; hintUsed[q2.id] = true; render(); }
+        } else if (action === "prev") {
+          if (idx > 0) { idx -= 1; render(); }
+        } else if (action === "next") {
+          if (session && idx < session.pool.length - 1) { idx += 1; render(); }
+        } else if (action === "finish") {
+          finishQuiz();
+        } else if (action === "weak-toggle") {
+          var id = el.getAttribute("data-id");
+          weakOpen[id] = !weakOpen[id];
+          render();
+        } else if (action === "weak-train") {
+          var weak = weakList();
+          if (weak.length > 0) {
+            startSession({
+              title: "弱點特訓（" + session.title + "）",
+              label: "弱點特訓・" + MODE_NAME[session.mode],
+              mode: session.mode,
+              pool: orderQuestions(weak),
+              base: weak,
+              retryLabel: "再練一次弱點"
+            });
+          }
+        } else if (action === "retry") {
+          startSession({
+            title: session.title, label: session.label, mode: session.mode,
+            pool: orderQuestions(session.base), base: session.base, retryLabel: session.retryLabel
+          });
+        }
+      });
+      document.addEventListener("change", function (e) {
+        var el = e.target;
+        if (el.getAttribute && el.getAttribute("data-action-select") === "jump") {
+          idx = Number(el.value);
+          render();
+        }
+      });
+      document.addEventListener("keydown", function (e) {
+        if (view !== "quiz" || !session || session.mode === "easy") return;
+        var target = e.target;
+        if (target && (target.tagName === "SELECT" || target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+        var q = session.pool[idx];
+        if (!q || answers[q.id] !== undefined) return;
+        var k = e.key.toUpperCase();
+        if (q.type === "tf" && (k === "O" || k === "X")) { answers[q.id] = k; render(); }
+        if (q.type === "mc" && LETTERS.indexOf(k) >= 0) { answers[q.id] = k; render(); }
+      });
+
+      render();
+    </script>
+  </body>
+</html>
