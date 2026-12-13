@@ -161,10 +161,20 @@
       .card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
       .card-head h2 { display: flex; align-items: center; gap: 0.625rem; font-size: 1.125rem; font-weight: 800; margin: 0; }
       .head-ico { display: inline-flex; border-radius: 0.75rem; padding: 0.5rem; }
-      .clear-btn { display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 999px; border: 1px solid var(--border); background: transparent; padding: 0 0.875rem; font-size: 0.875rem; font-weight: 500; color: var(--dim); transition: color 0.2s; }
-      .clear-btn:hover { color: var(--text); }
-      .clear-btn:disabled { opacity: 0.4; }
+      .records-card { position: relative; z-index: 5; }
+      .records-card .card-head { position: relative; z-index: 6; }
+      .clear-btn { position: relative; z-index: 7; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 999px; border: 1px solid var(--border); background: var(--card-bg); padding: 0 0.875rem; min-height: 2.5rem; font-size: 0.875rem; font-weight: 700; color: var(--dim); transition: color 0.2s, border-color 0.2s, background-color 0.2s; cursor: pointer; flex-shrink: 0; }
+      .clear-btn:hover { color: var(--text); border-color: var(--accent); }
+      .clear-btn:active { transform: scale(0.97); }
       .confirm-bar { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; border-radius: 1rem; padding: 0.75rem 1rem; font-size: 0.875rem; background: var(--bad-bg); color: var(--bad-text); }
+      .clear-notice { margin-top: 1rem; display: flex; align-items: flex-start; gap: 0.5rem; border-radius: 1rem; padding: 0.75rem 1rem; font-size: 0.875rem; font-weight: 700; line-height: 1.7; background: var(--hint-bg); border: 1px solid var(--hint-border); color: var(--hint-text); animation: rise-in 0.25s ease; }
+      .clear-modal-overlay { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 1rem; padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)); }
+      .clear-modal-backdrop { position: absolute; inset: 0; border: none; border-radius: 0; background: rgba(38, 28, 54, 0.52); min-height: 0; padding: 0; cursor: pointer; }
+      .clear-modal { position: relative; z-index: 1; width: min(26rem, 100%); background: var(--card-bg); color: var(--text); border: 1px solid var(--card-border); box-shadow: 0 24px 60px rgba(38, 28, 54, 0.32); border-radius: 1.5rem; padding: 1.5rem; text-align: center; animation: bubble-in 0.28s ease; }
+      .clear-modal h3 { margin: 0; font-size: 1.2rem; font-weight: 900; line-height: 1.5; }
+      .clear-modal p { margin: 0.65rem 0 0; font-size: 0.92rem; line-height: 1.8; color: var(--dim); }
+      .clear-modal-actions { margin-top: 1.25rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.625rem; }
+      .clear-modal-actions .btn-danger, .clear-modal-actions .btn-ghost { min-height: 2.75rem; padding: 0.5rem 1.4rem; font-size: 1rem; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
       .btn-danger { border: none; border-radius: 999px; padding: 0 1rem; font-weight: 700; background: #e05260; color: #fff; }
       .btn-danger:hover { background: #c93a48; }
       .btn-ghost { border-radius: 999px; padding: 0 1rem; font-weight: 700; }
@@ -270,7 +280,9 @@
       .nav-note { margin-top: 0.5rem; text-align: center; font-size: 0.75rem; color: var(--dim); }
 
       /* ===== 麻糬互動小視窗（可隨意拖動） ===== */
-      .mochi-dock { position: fixed; right: 1rem; z-index: 70; width: max-content; max-width: calc(100vw - 1rem); touch-action: none; cursor: default; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+      .mochi-dock { position: fixed; right: 1rem; z-index: 70; width: max-content; max-width: calc(100vw - 1rem); touch-action: none; cursor: default; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; pointer-events: none; }
+      .mochi-dock .dock-inner { pointer-events: none; }
+      .mochi-dock .dock-bubble, .mochi-dock .dock-mochi { pointer-events: auto; }
       .mochi-dock.dock-custom { right: auto; bottom: auto; }
       .dock-quiz { bottom: 6.6rem; }
       .dock-result { bottom: 1.1rem; }
@@ -3436,6 +3448,17 @@
       function saveRecords(r) {
         try { localStorage.setItem(RECORDS_KEY, JSON.stringify(r)); } catch (e) {}
       }
+      function emptyRecords() {
+        return { sessions: 0, answered: 0, correct: 0, lastAt: null, lastLabel: null, lastScore: null, lastTotal: null };
+      }
+      function hasRecords(r) {
+        return !!r && (r.sessions > 0 || r.answered > 0 || r.correct > 0 || !!r.lastLabel || !!r.lastAt);
+      }
+      function clearRecordsOnly() {
+        // 只清學習紀錄這一個 key，不動深色模式（econ-theme）與麻糬位置（econ-mochi-pos-v1）
+        try { localStorage.removeItem(RECORDS_KEY); } catch (e) {}
+        saveRecords(emptyRecords());
+      }
       function recordSession(label, answered, correct, total) {
         var r = loadRecords();
         r.sessions += 1;
@@ -3498,6 +3521,7 @@
       var startAt = 0;
       var recorded = false;
       var confirmClear = false;
+      var clearNotice = "";
       var weakOpen = {};
 
       function startSession(s) {
@@ -3524,6 +3548,7 @@
         session = null;
         view = "home";
         confirmClear = false;
+        clearNotice = "";
         render();
         window.scrollTo({ top: 0 });
       }
@@ -3558,16 +3583,12 @@
           '<span class="chip pill">' + icon("sliders", 14) + "3 種練習模式</span>" +
           "</div></div></header>";
 
-        // 學習紀錄
-        html += '<section aria-label="我的學習紀錄" class="glass card"><div class="card-head"><h2><span class="chip head-ico">' + icon("trending", 18) + "</span>我的學習紀錄</h2>";
-        if (!confirmClear) {
-          html += '<button type="button" class="clear-btn" data-action="ask-clear"' + (r.sessions === 0 ? " disabled" : "") + ">" + icon("trash", 14) + "清除紀錄</button>";
-        }
+        // 學習紀錄（清除按鈕永遠可點：有紀錄跳確認框、無紀錄給提示，不再用 disabled）
+        html += '<section aria-label="我的學習紀錄" class="glass card records-card"><div class="card-head"><h2><span class="chip head-ico">' + icon("trending", 18) + "</span>我的學習紀錄</h2>";
+        html += '<button type="button" class="clear-btn" data-action="ask-clear" aria-label="清除學習紀錄">' + icon("trash", 14) + "清除紀錄</button>";
         html += "</div>";
-        if (confirmClear) {
-          html += '<div class="confirm-bar"><span style="font-weight:700">確定要清除全部學習紀錄嗎？</span>' +
-            '<button type="button" class="btn-danger" data-action="do-clear">確定清除</button>' +
-            '<button type="button" class="glass btn-ghost" data-action="cancel-clear">取消</button></div>';
+        if (clearNotice) {
+          html += '<div class="clear-notice" role="status" aria-live="polite"><span style="flex-shrink:0;display:inline-flex;margin-top:0.15rem">' + icon("sparkles", 16) + "</span><span>" + esc(clearNotice) + "</span></div>";
         }
         html += '<div class="records-flex">' +
           ring(accuracy == null ? 0 : accuracy, 118, 11, "累積正確率 " + (accuracy == null ? "尚無紀錄" : accuracy + "%"), accuracy == null ? "—" : accuracy + "%", "累積正確率") +
@@ -3582,6 +3603,17 @@
           html += '<p class="last-line">最近一次：尚無紀錄。完成一輪中級或困難模式的測驗後，這裡會留下你的成績。</p>';
         }
         html += "</section>";
+        if (confirmClear) {
+          html += '<div class="clear-modal-overlay" role="presentation">' +
+            '<button type="button" class="clear-modal-backdrop" data-action="cancel-clear" aria-label="取消清除"></button>' +
+            '<div class="clear-modal" role="dialog" aria-modal="true" aria-labelledby="clear-modal-title">' +
+            '<h3 id="clear-modal-title">確定要清除全部學習紀錄嗎？</h3>' +
+            '<p>完成次數（' + r.sessions + ' 次）、作答題數（' + r.answered + ' 題）、答對題數（' + r.correct + ' 題）、正確率和最近一次成績都會歸零，而且無法復原喔。</p>' +
+            '<div class="clear-modal-actions">' +
+            '<button type="button" class="btn-danger" data-action="do-clear">確定清除</button>' +
+            '<button type="button" class="glass btn-ghost" data-action="cancel-clear">取消</button>' +
+            "</div></div></div>";
+        }
 
         // 章節卡
         html += '<section aria-label="選擇章節" class="chapters">';
@@ -3913,12 +3945,22 @@
         } else if (action === "start-mixed") {
           startSession(mixedSession(el.getAttribute("data-mode")));
         } else if (action === "ask-clear") {
-          confirmClear = true; render();
+          var recNow = loadRecords();
+          if (hasRecords(recNow)) {
+            clearNotice = "";
+            confirmClear = true;
+          } else {
+            confirmClear = false;
+            clearNotice = "目前沒有學習紀錄喔！先去練幾題，麻糬會幫你把每一題都記下來。";
+          }
+          render();
         } else if (action === "cancel-clear") {
           confirmClear = false; render();
         } else if (action === "do-clear") {
-          saveRecords({ sessions: 0, answered: 0, correct: 0, lastAt: null, lastLabel: null, lastScore: null, lastTotal: null });
-          confirmClear = false; render();
+          clearRecordsOnly();
+          confirmClear = false;
+          clearNotice = "學習紀錄已清除乾淨囉！重新開始，麻糬陪你再衝一次。";
+          render();
         } else if (action === "download") {
           downloadHTML();
         } else if (action === "sound-toggle") {
@@ -3975,6 +4017,7 @@
         }
       });
       document.addEventListener("keydown", function (e) {
+        if (confirmClear && e.key === "Escape") { confirmClear = false; render(); return; }
         if (view !== "quiz" || !session || session.mode === "easy") return;
         var target = e.target;
         if (target && (target.tagName === "SELECT" || target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
