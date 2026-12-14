@@ -235,9 +235,10 @@
       .progress-wrap { position: relative; margin-top: 0.55rem; }
       .progress-track { height: 0.8rem; overflow: hidden; border-radius: 999px; background: var(--track); }
       .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.5s ease; }
-      .ms-star { position: absolute; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; justify-content: center; width: 1.3rem; height: 1.3rem; border-radius: 999px; background: var(--card-bg); border: 1px solid var(--card-border); color: #ddd0f2; pointer-events: none; }
+      .ms-star { position: absolute; top: 50%; transform: translate(-50%, -50%); transform-origin: center; display: inline-flex; align-items: center; justify-content: center; width: 1.3rem; height: 1.3rem; border-radius: 999px; background: var(--card-bg); border: 1px solid var(--card-border); color: #ddd0f2; pointer-events: none; transition: color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease; }
       :root[data-theme="dark"] .ms-star { color: #5d4f85; }
-      .ms-star.on { color: #f2b23e; border-color: #f6d488; animation: star-pop 0.45s ease; }
+      .ms-star.on { color: #f2b23e; border-color: #f6d488; box-shadow: 0 0 0 3px rgba(242, 178, 62, 0.18); }
+      .ms-star.celebrate { animation: ms-star-pop 0.45s ease; }
       .q-card { margin-top: 1rem; border-radius: 1.75rem; padding: 1.25rem; }
       .q-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.75rem; font-weight: 800; }
       .q-tags .pill { padding: 0.25rem 0.75rem; }
@@ -346,7 +347,8 @@
       @keyframes rise-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
       @keyframes bubble-in { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
       @keyframes star-pop { 0% { transform: scale(0.4); } 55% { transform: scale(1.3); } 100% { transform: scale(1); } }
-      .ms-star.on { animation: star-pop 0.45s ease; }
+      /* 里程碑星星原地放大：全程保留 translate(-50%, -50%) 置中，星星不位移 */
+      @keyframes ms-star-pop { 0% { transform: translate(-50%, -50%) scale(1); } 45% { transform: translate(-50%, -50%) scale(1.35); } 100% { transform: translate(-50%, -50%) scale(1); } }
       @keyframes burst-fly { 0% { opacity: 0; transform: translate(0, 6px) scale(0.4); } 35% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x, 10px), var(--y, -26px)) scale(1.15) rotate(40deg); } }
       @keyframes mochi-bob { 0%, 100% { transform: translateY(0) rotate(-1.2deg); } 50% { transform: translateY(-7px) rotate(1.2deg); } }
       @keyframes confetti-fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(106vh) rotate(680deg); opacity: 0.4; } }
@@ -3562,6 +3564,7 @@
       var confirmClear = false;
       var clearNotice = "";
       var weakOpen = {};
+      var celebratedMs = {}; // 本輪已慶祝過的里程碑星星（25/50/75/100），每顆只慶祝一次
 
       function startSession(s) {
         session = s;
@@ -3573,6 +3576,7 @@
         startAt = Date.now();
         recorded = false;
         weakOpen = {};
+        celebratedMs = {};
         countedIds = {};
         streak = 0;
         bestStreak = 0;
@@ -3745,7 +3749,12 @@
           '<div class="progress-meta"><span style="font-weight:800;font-variant-numeric:tabular-nums">第 ' + (idx + 1) + " 題 / 共 " + total + " 題</span>" +
           '<span style="font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums">' + percent + "%</span>" + (streak >= 2 ? '<span class="streak-badge">' + icon("flame", 13) + "連勝 " + streak + "</span>" : "") +
           '<span style="color:var(--dim);font-variant-numeric:tabular-nums">是非題 ' + tfDone + " / " + tfTotal + "・選擇題 " + mcDone + " / " + mcTotal + "</span></div>" +
-          '<div class="progress-wrap"><div class="progress-track" role="progressbar" aria-valuenow="' + (idx + 1) + '" aria-valuemin="1" aria-valuemax="' + total + '" aria-label="作答進度"><div class="progress-fill" style="width:' + percent + '%"></div></div>' + [25, 50, 75, 100].map(function (ms) { return '<span class="ms-star' + (percent >= ms ? " on" : "") + '" style="left:' + ms + '%" aria-hidden="true">' + icon("star", 13) + "</span>"; }).join("") + "</div></div>";
+          '<div class="progress-wrap"><div class="progress-track" role="progressbar" aria-valuenow="' + (idx + 1) + '" aria-valuemin="1" aria-valuemax="' + total + '" aria-label="作答進度"><div class="progress-fill" style="width:' + percent + '%"></div></div>' + [25, 50, 75, 100].map(function (ms) {
+            var reached = percent >= ms;
+            var celebrate = false;
+            if (reached && !celebratedMs[ms]) { celebratedMs[ms] = true; celebrate = true; }
+            return '<span class="ms-star' + (reached ? " on" : "") + (celebrate ? " celebrate" : "") + '" style="left:' + ms + '%" aria-hidden="true">' + icon("star", 13) + "</span>";
+          }).join("") + "</div></div>";
 
         // 題目卡
         html += '<article class="glass q-card"><div class="q-tags">' +
