@@ -278,13 +278,19 @@
       .jump-label { display: flex; align-items: center; gap: 0.375rem; font-size: 0.875rem; font-weight: 500; min-width: 0; }
       .jump-select { width: 100%; min-width: 0; max-width: 10rem; border-radius: 0.75rem; border: 1px solid var(--border); background: var(--card-bg); color: var(--text); padding: 0.5rem; font-weight: 700; font-family: inherit; }
       .nav-note { margin-top: 0.5rem; text-align: center; font-size: 0.75rem; color: var(--dim); }
+      .nav-hint { margin: 0.5rem 0 0; text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--dim); }
+      .nav-hint .hint-touch { display: none; }
+      @media (hover: none) and (pointer: coarse) {
+        .nav-hint .hint-mouse { display: none; }
+        .nav-hint .hint-touch { display: inline; }
+      }
 
       /* ===== 麻糬互動小視窗（可隨意拖動） ===== */
       .mochi-dock { position: fixed; right: 1rem; z-index: 70; width: max-content; max-width: calc(100vw - 1rem); touch-action: none; cursor: default; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; pointer-events: none; }
       .mochi-dock .dock-inner { pointer-events: none; }
       .mochi-dock .dock-bubble, .mochi-dock .dock-mochi { pointer-events: auto; }
       .mochi-dock.dock-custom { right: auto; bottom: auto; }
-      .dock-quiz { bottom: 6.6rem; }
+      .dock-quiz { bottom: 8.2rem; }
       .dock-result { bottom: 1.1rem; }
       .mochi-dock.dragging { cursor: grabbing; }
       .dock-inner { position: relative; display: flex; flex-direction: column; align-items: center; transition: transform 0.18s ease, filter 0.18s ease; }
@@ -373,7 +379,7 @@
       @media (max-width: 640px) {
         .wrap-quiz { padding-bottom: 9.5rem; }
         .mochi-dock { right: 0.7rem; max-width: min(17.5rem, calc(100vw - 1.4rem)); }
-        .dock-quiz { bottom: 6.4rem; }
+        .dock-quiz { bottom: 8rem; }
         .dock-result { bottom: 1rem; }
         .quiz-title { display: none; }
       }
@@ -3367,6 +3373,39 @@
         else if (idx + 1 === Math.ceil(total / 2)) mochiSay("happy", "已經過半啦，你做得很棒！活動一下眼睛，再繼續往前衝。", "cue");
         else if (answers[session.pool[idx].id] === undefined) mochiSay("normal", pick(THINK_LINES), "cue");
       }
+      // ---------- 翻題（按鈕／鍵盤左右鍵／滑鼠左右鍵共用同一套規則） ----------
+      function navFeedback(text) {
+        dockOpen = true;
+        mochiBurst = false;
+        var q = session && session.pool[idx];
+        if (q && hintShown[q.id] && answers[q.id] === undefined) text += "提示：" + q.hint;
+        mochiSay("think", text, "cue");
+        render();
+      }
+      function goPrevQuestion() {
+        if (view !== "quiz" || !session) return;
+        if (idx <= 0) { navFeedback("已經是第一題囉，麻糬陪你從這裡開始！"); return; }
+        idx -= 1;
+        mochiBurst = false;
+        render();
+      }
+      function goNextQuestion() {
+        if (view !== "quiz" || !session) return;
+        var q = session.pool[idx];
+        if (!q) return;
+        if (session.mode !== "easy" && answers[q.id] === undefined) {
+          navFeedback("先選一個答案再往下一題喔，麻糬等你想好。");
+          return;
+        }
+        if (idx >= session.pool.length - 1) {
+          if (session.mode === "easy") goHome();
+          else finishQuiz();
+          return;
+        }
+        idx += 1;
+        navCue();
+        render();
+      }
       // ---------- 麻糬小視窗位置（拖動後保存） ----------
       var DOCK_POS_KEY = "econ-mochi-pos-v1";
       var dockPos = null;
@@ -3790,6 +3829,7 @@
           html += '<button type="button" class="grad-bg nav-btn nav-primary" data-action="next"' + (scored && cur === undefined ? " disabled" : "") + ">下一題" + icon("chevR", 18) + "</button>";
         }
         html += "</nav>";
+        html += '<p class="nav-hint"><span class="hint-mouse">左鍵／← 上一題・右鍵／→ 下一題</span><span class="hint-touch">點「上一題／下一題」按鈕翻題</span></p>';
         if (scored && !isLast && cur === undefined) html += '<p class="nav-note">作答後才能前往下一題</p>';
         html += "</div>" + dockHTML("quiz") + "</main>";
         app.innerHTML = html;
@@ -3933,7 +3973,18 @@
       // ---------- 事件處理 ----------
       document.addEventListener("click", function (e) {
         var el = e.target.closest ? e.target.closest("[data-action]") : null;
-        if (!el) return;
+        if (!el) {
+          // 滑鼠左鍵點題目區／空白區回上一題；按鈕、選項、麻糬、下拉選單等互動元件不觸發
+          if (view !== "quiz" || !session) return;
+          if (e.button !== undefined && e.button !== 0) return;
+          if (e.pointerType && e.pointerType !== "mouse") return;
+          if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+          if (e.target.closest && e.target.closest("button, a, select, input, textarea, label, [role='button'], .mochi-dock")) return;
+          var sel = window.getSelection ? window.getSelection() : null;
+          if (sel && String(sel).trim()) return;
+          goPrevQuestion();
+          return;
+        }
         var action = el.getAttribute("data-action");
         if (action === "toggle-theme") {
           var next = currentTheme() === "dark" ? "light" : "dark";
@@ -3980,9 +4031,9 @@
           var q2 = session.pool[idx];
           if (q2) { hintShown[q2.id] = true; hintUsed[q2.id] = true; dockOpen = true; mochiBurst = false; mochiSay("think", q2.hint, "hint"); render(); }
         } else if (action === "prev") {
-          if (idx > 0) { idx -= 1; mochiBurst = false; render(); }
+          goPrevQuestion();
         } else if (action === "next") {
-          if (session && idx < session.pool.length - 1) { idx += 1; navCue(); render(); }
+          goNextQuestion();
         } else if (action === "finish") {
           finishQuiz();
         } else if (action === "weak-toggle") {
@@ -4018,9 +4069,17 @@
       });
       document.addEventListener("keydown", function (e) {
         if (confirmClear && e.key === "Escape") { confirmClear = false; render(); return; }
-        if (view !== "quiz" || !session || session.mode === "easy") return;
+        if (view !== "quiz" || !session) return;
         var target = e.target;
-        if (target && (target.tagName === "SELECT" || target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+        if (target && (target.tagName === "SELECT" || target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          e.preventDefault();
+          if (e.key === "ArrowLeft") goPrevQuestion();
+          else goNextQuestion();
+          return;
+        }
+        if (session.mode === "easy") return;
         var q = session.pool[idx];
         if (!q || answers[q.id] !== undefined) return;
         var k = e.key.toUpperCase();
@@ -4097,7 +4156,13 @@
       document.addEventListener("pointerup", endDockPress);
       document.addEventListener("pointercancel", endDockPress);
       document.addEventListener("contextmenu", function (e) {
-        if (e.target.closest && e.target.closest(".mochi-dock")) e.preventDefault();
+        // 麻糬小視窗：只擋選單，不翻題，長按拖動不受影響
+        if (e.target.closest && e.target.closest(".mochi-dock")) { e.preventDefault(); return; }
+        // 作答頁滑鼠右鍵到下一題，並擋下瀏覽器右鍵選單；觸控長按不翻題
+        if (view !== "quiz" || !session) return;
+        if (e.pointerType === "touch") return;
+        e.preventDefault();
+        goNextQuestion();
       });
       window.addEventListener("resize", function () {
         if (!dockPos) return;
